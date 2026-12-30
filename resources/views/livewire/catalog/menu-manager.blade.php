@@ -4,50 +4,6 @@
             <h1 class="app-page-title">{{ __('catalog.title') }}</h1>
             <p class="app-page-lead">{{ __('catalog.subtitle') }}</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-            @if($canWrite)
-                @if($googleMapsConnected ?? false)
-                    <button
-                        type="button"
-                        wire:click="syncAllToGoogleMaps"
-                        wire:loading.attr="disabled"
-                        wire:target="syncAllToGoogleMaps"
-                        class="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 cursor-pointer"
-                        data-testid="google-maps-sync-all-btn"
-                    >
-                        <span>Sync All to Google Maps</span>
-                    </button>
-                    <button
-                        type="button"
-                        wire:click="openGoogleMapsModal"
-                        class="tap-action-muted inline-flex items-center gap-1.5 text-xs font-semibold"
-                        data-testid="google-maps-settings-btn"
-                    >
-                        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                        <span>{{ $googleMapsLocationTitle ?: 'Google Maps' }}</span>
-                    </button>
-                @else
-                    <button
-                        type="button"
-                        wire:click="openGoogleMapsModal"
-                        class="tap-action-muted inline-flex items-center gap-1.5 text-xs font-semibold"
-                        data-testid="google-maps-connect-btn"
-                    >
-                        <span>Connect Google Maps</span>
-                    </button>
-                @endif
-            @endif
-            <a
-                href="{{ route('cafe.menu.design') }}"
-                target="_blank"
-                rel="noopener"
-                class="tap-action-muted inline-flex items-center gap-2 text-xs font-semibold"
-                data-testid="public-menu-design-btn"
-            >
-                <x-app.icon name="external" class="h-4 w-4 shrink-0" />
-                <span>{{ __('catalog.public_menu_design') }}</span>
-            </a>
-        </div>
     </header>
 
     @if(session('status'))
