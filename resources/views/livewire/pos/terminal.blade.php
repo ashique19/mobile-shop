@@ -50,6 +50,21 @@
         </button>
     </div>
 
+    {{-- Quick Barcode / IMEI Scan Bar (visible on mobile & desktop) --}}
+    <div class="mb-4 flex items-center gap-2 rounded-2xl border p-2.5 shadow-sm" style="border-color: var(--app-border); background: var(--app-surface)">
+        <input
+            type="text"
+            wire:model="barcodeQuery"
+            wire:keydown.enter.prevent="scanBarcode"
+            placeholder="{{ app()->getLocale() === 'ar' ? 'امسح باركود المنتج أو رقم IMEI لبدء الطلب...' : 'Scan product barcode or IMEI to start order...' }}"
+            class="field-touch flex-1 text-sm"
+            autocomplete="off"
+        >
+        <button type="button" wire:click="scanBarcode" class="tap-action-primary shrink-0 px-4 text-sm font-semibold">
+            {{ app()->getLocale() === 'ar' ? 'إضافة للطلب' : 'Add to Order' }}
+        </button>
+    </div>
+
     <div class="flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_22rem] lg:gap-5">
         <section class="app-card border-0 bg-transparent p-0 shadow-none lg:order-1">
             @if ($tradesCatalog)
@@ -136,7 +151,12 @@
                         </div>
                     </article>
                 @empty
-                    <x-app.empty-state class="col-span-full"><p>{{ __('pos.empty_catalog') }}</p></x-app.empty-state>
+                    <x-app.empty-state class="col-span-full">
+                        <p>{{ __('pos.empty_catalog') }}</p>
+                        <a href="{{ localized_route('admin.catalog') }}" class="tap-action-primary mt-3 inline-flex items-center gap-1.5 px-4 text-sm font-semibold">
+                            {{ app()->getLocale() === 'ar' ? 'إضافة منتجات في الكتالوج' : 'Add Products in Catalog' }} →
+                        </a>
+                    </x-app.empty-state>
                 @endforelse
             </div>
         </section>
