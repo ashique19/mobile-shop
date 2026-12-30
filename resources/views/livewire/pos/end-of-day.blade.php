@@ -4,7 +4,6 @@
 <div>
     <header class="mb-4">
         <h1 class="app-page-title">{{ __('pos.end_of_day') }}</h1>
-        <p class="app-page-lead">{{ $branch->name }}</p>
     </header>
     <label class="app-card app-card--flat mb-4 block max-w-xs p-3 text-sm font-medium">
         {{ __('pos.date') }}

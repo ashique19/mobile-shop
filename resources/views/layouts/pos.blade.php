@@ -25,12 +25,12 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', $locale) }}" dir="{{ $dir }}" class="scroll-smooth"
       style="
-        --cafe-espresso: {{ $colors['espresso'] ?? $colors['navy'] ?? '#2C1810' }};
-        --cafe-cream: {{ $colors['cream'] ?? '#FAF6F0' }};
-        --cafe-caramel: {{ $colors['caramel'] ?? '#C68B59' }};
-        --cafe-latte: {{ $colors['latte'] ?? '#E8D4C4' }};
-        --cafe-mocha: {{ $colors['mocha'] ?? '#5C3D2E' }};
-        --cafe-accent: {{ $colors['accent'] ?? '#D4A574' }};
+        --cafe-espresso: {{ $colors['espresso'] ?? $colors['navy'] ?? '#0F172A' }};
+        --cafe-cream: {{ $colors['cream'] ?? '#F8FAFC' }};
+        --cafe-caramel: {{ $colors['caramel'] ?? '#2563EB' }};
+        --cafe-latte: {{ $colors['latte'] ?? '#E2E8F0' }};
+        --cafe-mocha: {{ $colors['mocha'] ?? '#334155' }};
+        --cafe-accent: {{ $colors['accent'] ?? '#0EA5E9' }};
       ">
 <head>
     <meta charset="utf-8">

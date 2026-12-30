@@ -4,7 +4,7 @@
 <div class="pos-terminal-rich pb-20 max-md:pb-28 lg:pb-0" x-data="{ cartOpen: @entangle('mobileCartOpen').live }">
     <header class="pos-hero mb-4">
         <p class="relative text-xs font-semibold uppercase tracking-widest text-cafe-cream/80">{{ __('pos.shift_today') }}</p>
-        <h1 class="relative text-xl font-bold sm:text-2xl">{{ $branch->name }}</h1>
+        <h1 class="relative text-xl font-bold sm:text-2xl">{{ app()->getLocale() === 'ar' ? 'نقطة البيع' : 'Point of Sale' }}</h1>
         <p class="relative text-sm text-cafe-cream/90">
             @if($activeShift)
                 {{ __('operations.shift_status_open') }}

@@ -1,7 +1,6 @@
 <div>
     <header class="mb-4">
         <h1 class="app-page-title">{{ __('pos.history') }}</h1>
-        <p class="app-page-lead">{{ $branch->name }}</p>
     </header>
     <div class="app-filter-bar">
         <input type="search" wire:model.live.debounce.300ms="search" class="field-touch flex-1" placeholder="{{ __('pos.search_orders') }}" />
