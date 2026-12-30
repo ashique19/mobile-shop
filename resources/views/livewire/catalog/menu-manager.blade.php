@@ -594,8 +594,6 @@
                     <x-form.toggle wire:model="productActive" name="productActive" :label="__('catalog.active')" />
                     @if($storefrontVisibilityReady ?? false)
                         <div class="border-t pt-3 space-y-3" style="border-color: var(--app-border)">
-                            <x-form.toggle wire:model="productShowOnHomepage" name="productShowOnHomepage" :label="__('catalog.show_on_homepage')" />
-                            <x-form.toggle wire:model="productShowOnMenu" name="productShowOnMenu" :label="__('catalog.show_on_menu')" />
                         </div>
                     @endif
                 </div>
