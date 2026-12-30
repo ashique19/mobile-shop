@@ -6,7 +6,7 @@ return [
     'nav' => 'Catalog',
     'tab_products' => 'Products',
     'tab_categories' => 'Categories',
-    'tab_modifiers' => 'Options & add-ons',
+    'tab_modifiers' => 'Options',
     'price_mode' => 'Enter prices',
     'price_ex_vat' => 'Ex-VAT',
     'price_inc_vat' => 'VAT inclusive',

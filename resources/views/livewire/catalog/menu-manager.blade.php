@@ -17,14 +17,16 @@
         </div>
     @endif
 
-    <div class="app-section-tabs flex-wrap">
-        @foreach (['products' => __('catalog.tab_products'), 'categories' => __('catalog.tab_categories'), 'modifiers' => __('catalog.tab_modifiers')] as $key => $label)
-            <button
-                type="button"
-                wire:click="setTab('{{ $key }}')"
-                @class(['app-chip', 'app-chip--active' => $tab === $key])
-            >{{ $label }}</button>
-        @endforeach
+    <div class="app-section-tabs flex-wrap items-center gap-2">
+        <div class="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:flex-nowrap sm:items-center sm:gap-2">
+            @foreach (['products' => __('catalog.tab_products'), 'categories' => __('catalog.tab_categories'), 'modifiers' => __('catalog.tab_modifiers')] as $key => $label)
+                <button
+                    type="button"
+                    wire:click="setTab('{{ $key }}')"
+                    @class(['app-chip justify-center whitespace-nowrap px-2.5 text-center text-xs sm:px-3.5 sm:text-sm', 'app-chip--active' => $tab === $key])
+                >{{ $label }}</button>
+            @endforeach
+        </div>
         <label class="ms-auto flex w-full flex-wrap items-center gap-2 text-xs font-medium text-[var(--app-muted)] sm:w-auto">
             <span>{{ __('catalog.price_mode') }}</span>
             <select wire:model.live="priceMode" class="app-toolbar-select min-h-11 flex-1 sm:flex-none">

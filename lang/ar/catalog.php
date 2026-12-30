@@ -6,7 +6,7 @@ return [
     'nav' => 'المنتجات',
     'tab_products' => 'المنتجات',
     'tab_categories' => 'التصنيفات',
-    'tab_modifiers' => 'الخيارات والإضافات',
+    'tab_modifiers' => 'الخيارات',
     'price_mode' => 'إدخال الأسعار',
     'price_ex_vat' => 'بدون ضريبة',
     'price_inc_vat' => 'شامل الضريبة',
