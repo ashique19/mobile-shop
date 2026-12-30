@@ -24,8 +24,8 @@ class OwnerAdminSeeder extends Seeder
         $business = BusinessSetting::query()->firstOrCreate(
             ['id' => 1],
             [
-                'name' => 'Fancy Coffee',
-                'settings' => array_merge(CafeThemePreset::settings('Fancy Coffee', 'فانسي كوفي', 'ar'), $preset, [
+                'name' => 'Haybat Siham Trading Est.',
+                'settings' => array_merge(CafeThemePreset::settings('Haybat Siham Trading Est.', 'مؤسسة هيبة سهام التجارية', 'ar'), $preset, [
                     'invoicing' => ['default_document_type' => 'simplified', 'integration_enabled' => false],
                 ]),
             ],

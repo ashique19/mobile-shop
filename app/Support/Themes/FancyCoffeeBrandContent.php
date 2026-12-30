@@ -14,37 +14,37 @@ class FancyCoffeeBrandContent
      */
     public static function cafeContent(): array
     {
-        $base = CafeThemePreset::demoCafeContent('Fancy Coffee', 'فانسي كوفي');
+        $base = CafeThemePreset::demoCafeContent('Haybat Siham Trading Est.', 'مؤسسة هيبة سهام التجارية');
 
-        $base['sales_demo'] = true;
+        $base['sales_demo'] = false;
 
-        $base['tagline_en'] = 'Roasted in Jeddah. Served with Saudi warmth.';
-        $base['tagline_ar'] = 'محمصة في جدة. نقدّمها بضيافة سعودية أصيلة.';
+        $base['tagline_en'] = 'Smartphones, genuine accessories & expert mobile care.';
+        $base['tagline_ar'] = 'أحدث الجوالات، الإكسسوارات الأصلية، وخدمات الصيانة المعتمدة.';
 
-        $base['location_badge_en'] = 'Jeddah & Riyadh, Saudi Arabia';
-        $base['location_badge_ar'] = 'جدة والرياض، المملكة العربية السعودية';
+        $base['location_badge_en'] = 'Kingdom of Saudi Arabia';
+        $base['location_badge_ar'] = 'المملكة العربية السعودية';
 
-        $base['about_en'] = 'Fancy Coffee is a specialty roastery and neighbourhood café built for guests who love Arabic gahwa and third-wave espresso in equal measure. We source seasonal lots, roast in small batches at our Al Rawdah facility, and train every barista on consistency, speed, and hospitality.';
-        $base['about_ar'] = 'فانسي كوفي مقهى ومحمّصة متخصصة لعشّاق القهوة العربية والإسبريسو الحديث. نختار حبوباً موسمية، نحمّصها على دفعات صغيرة في الروضة بجدة، ونُعد كل كوب بمعايير ثابتة وخدمة سعودية دافئة.';
+        $base['about_en'] = 'Haybat Siham Trading Est. is a Saudi mobile shop specializing in the latest smartphones, certified accessories, and fast, reliable device repairs—backed by transparent pricing and ZATCA-compliant e-invoicing.';
+        $base['about_ar'] = 'مؤسسة هيبة سهام التجارية متجر سعودي متخصص في أحدث الهواتف الذكية والإكسسوارات الأصلية وخدمات الصيانة السريعة والموثوقة، بأسعار واضحة وفواتير إلكترونية متوافقة مع هيئة الزكاة والضريبة والجمارك.';
 
         $base['highlights'] = [
             [
-                'value_en' => '2019',
-                'value_ar' => '٢٠١٩',
-                'label_en' => 'Roasting since',
-                'label_ar' => 'نحمّص منذ',
+                'value_en' => '100%',
+                'value_ar' => '١٠٠٪',
+                'label_en' => 'Genuine devices',
+                'label_ar' => 'أجهزة أصلية',
             ],
             [
-                'value_en' => '12+',
-                'value_ar' => '+١٢',
-                'label_en' => 'Single origins',
-                'label_ar' => 'أصول مختصة',
+                'value_en' => 'ZATCA',
+                'value_ar' => 'فاتورة',
+                'label_en' => 'E-invoicing ready',
+                'label_ar' => 'متوافق مع الزكاة',
             ],
             [
-                'value_en' => '2',
-                'value_ar' => '٢',
-                'label_en' => 'Saudi branches',
-                'label_ar' => 'فروع في السعودية',
+                'value_en' => 'Fast',
+                'value_ar' => 'سريعة',
+                'label_en' => 'Mobile repairs',
+                'label_ar' => 'صيانة فورية',
             ],
         ];
 
@@ -59,35 +59,29 @@ class FancyCoffeeBrandContent
             'lat' => 21.5433,
             'lng' => 39.1728,
             'image' => FancyCoffeeImageCatalog::path('visit'),
-            'note_en' => 'Free guest Wi‑Fi · Family seating · Drive-through at Jeddah Main',
-            'note_ar' => 'واي فاي للزوار · جلسات عائلية · خدمة سيارات في فرع جدة الرئيسي',
+            'note_en' => 'Smartphones · Original Accessories · Express Repair Service',
+            'note_ar' => 'هواتف ذكية · إكسسوارات أصلية · صيانة فورية',
         ];
 
         $base['contact'] = [
             'phone' => '+966 12 655 0100',
             'whatsapp' => '+966 55 010 4422',
-            'email' => 'hello@fancycoffee.sa',
-            'instagram' => '@fancycoffee.sa',
+            'email' => 'sales@zatkora.com',
+            'instagram' => '@haybatsiham',
         ];
 
         $base['hours'] = [
             [
-                'label_en' => 'Jeddah — Sat – Thu',
-                'label_ar' => 'جدة — السبت – الخميس',
-                'value_en' => '6:30 AM – 12:00 AM',
-                'value_ar' => '٦:٣٠ ص – ١٢:٠٠ ص',
+                'label_en' => 'Sat – Thu',
+                'label_ar' => 'السبت – الخميس',
+                'value_en' => '9:30 AM – 11:00 PM',
+                'value_ar' => '٩:٣٠ ص – ١١:٠٠ م',
             ],
             [
-                'label_en' => 'Jeddah — Friday',
-                'label_ar' => 'جدة — الجمعة',
-                'value_en' => '2:00 PM – 12:00 AM',
-                'value_ar' => '٢:٠٠ م – ١٢:٠٠ ص',
-            ],
-            [
-                'label_en' => 'Riyadh Boulevard — Daily',
-                'label_ar' => 'الرياض بوليفارد — يومياً',
-                'value_en' => '8:00 AM – 11:00 PM',
-                'value_ar' => '٨:٠٠ ص – ١١:٠٠ م',
+                'label_en' => 'Friday',
+                'label_ar' => 'الجمعة',
+                'value_en' => '4:00 PM – 11:00 PM',
+                'value_ar' => '٤:٠٠ م – ١١:٠٠ م',
             ],
         ];
 

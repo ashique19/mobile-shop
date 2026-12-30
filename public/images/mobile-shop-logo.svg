@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="مؤسسة هيبة سهام التجارية — Haybat Siham Mobile Shop">
+  <defs>
+    <linearGradient id="hs-bg" x1="8" y1="8" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="hs-accent" x1="36" y1="24" x2="86" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded app badge -->
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#hs-bg)"/>
+  <rect x="7.5" y="7.5" width="105" height="105" rx="26.5" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="1.5"/>
+
+  <!-- Subtle radial glow -->
+  <circle cx="88" cy="30" r="24" fill="#38BDF8" fill-opacity="0.12"/>
+
+  <!-- Smartphone silhouette -->
+  <rect x="38" y="22" width="44" height="76" rx="10" fill="#0B1220" stroke="#E2E8F0" stroke-width="3"/>
+  <!-- Top speaker pill -->
+  <rect x="53" y="28" width="14" height="3" rx="1.5" fill="#64748B"/>
+  <!-- Home indicator -->
+  <rect x="52" y="90" width="16" height="3" rx="1.5" fill="#94A3B8"/>
+
+  <!-- Rising arrow / Siham (سهام) geometric motif inside screen -->
+  <path d="M49 69L60 45L71 69" stroke="url(#hs-accent)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 75L60 63L66 75" stroke="#E0F2FE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Signal wave accent top-right -->
+  <path d="M84 30C88.5 31.5 91.5 35 92.5 39.5" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M83 36C85.5 37 87 38.8 87.6 41.2" stroke="#7DD3FC" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

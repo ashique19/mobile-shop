@@ -36,7 +36,7 @@ return [
     'qty_out_of_range' => 'Enter a quantity from 1 to 999.',
     'qty_clamped_max' => 'Maximum quantity is 999.',
     'qty_update_failed' => 'Could not update quantity. Try again.',
-    'stock_only_n_available' => 'Only :count available based on ingredient stock.',
+    'stock_only_n_available' => 'Only :count available in stock.',
     'line_removed_toast' => ':name removed from cart',
     'undo_remove' => 'Undo',
     'line_restored' => 'Line added back to cart',
