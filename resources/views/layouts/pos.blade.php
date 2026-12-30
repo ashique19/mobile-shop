@@ -100,11 +100,6 @@
                         </button>
                         <div x-show="userOpen" x-cloak @click.outside="userOpen = false" class="app-card app-card--flat absolute end-0 z-30 mt-1 min-w-[11rem] p-1 shadow-xl">
                             <x-app.locale-switch :current="$locale" class="flex p-2 sm:hidden" />
-                            @if ($tenant->hasThemedStorefront())
-                                <a href="{{ localized_route('cafe.home') }}" target="_blank" rel="noopener" class="app-nav-link">
-                                    <x-app.icon name="external" class="h-4 w-4" /> {{ __('pos.view_storefront') }}
-                                </a>
-                            @endif
                             <form method="POST" action="{{ route('admin.logout') }}">
                                 @csrf
                                 <button type="submit" class="app-nav-link w-full">{{ __('pos.logout') }}</button>
