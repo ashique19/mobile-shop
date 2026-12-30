@@ -50,13 +50,6 @@
 
             <!-- Login Card -->
             <div class="rounded-2xl bg-slate-900/85 p-6 shadow-2xl shadow-black/40 ring-1 ring-white/10 backdrop-blur-md sm:p-8">
-                <div class="mb-6">
-                    <h2 class="text-lg font-semibold text-white">{{ __('pos.login_title') }}</h2>
-                    <p class="mt-1 text-sm text-slate-400">
-                        {{ $isRtl ? 'سجّل الدخول للوصول إلى نقطة البيع والمخزون والفواتير.' : 'Sign in to access POS, inventory, and e-invoicing.' }}
-                    </p>
-                </div>
-
                 @if (session('status'))
                     <div class="mb-4 rounded-xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300 ring-1 ring-emerald-500/30" role="status">
                         {{ session('status') }}
