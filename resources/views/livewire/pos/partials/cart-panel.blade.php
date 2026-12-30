@@ -165,11 +165,42 @@
             <input id="pos-promo-discount" x-ref="promo" name="promoDiscount" type="number" step="0.01" min="0" inputmode="decimal" wire:model.blur="promoDiscount" class="field-touch mt-1">
         </label>
     </div>
+    <div class="flex items-center gap-2">
+        <input
+            type="text"
+            wire:model="barcodeQuery"
+            wire:keydown.enter.prevent="scanBarcode"
+            placeholder="{{ app()->getLocale() === 'ar' ? 'امسح الباركود أو IMEI ثم Enter...' : 'Scan barcode or IMEI + Enter...' }}"
+            class="field-touch flex-1 text-sm"
+            autocomplete="off"
+        >
+        <button type="button" wire:click="scanBarcode" class="tap-action-secondary shrink-0 px-3 text-xs font-semibold">
+            {{ app()->getLocale() === 'ar' ? 'إضافة' : 'Scan' }}
+        </button>
+    </div>
+
+    <div class="flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm" style="border-color: var(--app-border); background: var(--app-surface)">
+        <div>
+            <span class="font-semibold">{{ app()->getLocale() === 'ar' ? 'ضريبة القيمة المضافة / ZATCA' : 'VAT / ZATCA (15%)' }}</span>
+            <p class="text-xs opacity-70">
+                {{ $vatEnabled
+                    ? (app()->getLocale() === 'ar' ? 'فاتورة ضريبية تُرسل إلى Z-Heart' : 'Tax invoice sent to Z-Heart')
+                    : (app()->getLocale() === 'ar' ? 'بدون ضريبة — لا تُرسل إلى ZATCA' : 'No VAT — skipped from ZATCA') }}
+            </p>
+        </div>
+        <label class="relative inline-flex cursor-pointer items-center">
+            <input type="checkbox" wire:model.live="vatEnabled" class="peer sr-only" data-pos-vat-toggle>
+            <div class="h-6 w-11 rounded-full bg-slate-300 transition after:absolute after:start-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-all peer-checked:bg-blue-600 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full"></div>
+        </label>
+    </div>
+
     <dl class="app-card app-card--flat space-y-2 p-3 text-sm max-md:space-y-1 max-md:p-2.5">
         <div class="flex justify-between gap-2"><dt>{{ __('pos.subtotal_ex_vat') }}</dt><dd class="tabular-nums font-medium">{{ number_format($order->subtotal_ex_vat, 2) }}</dd></div>
-        <div class="flex justify-between gap-2"><dt>{{ __('pos.vat') }}</dt><dd class="tabular-nums">{{ number_format($order->vat_total, 2) }}</dd></div>
+        @if($vatEnabled)
+            <div class="flex justify-between gap-2" data-pos-vat-row><dt>{{ __('pos.vat') }}</dt><dd class="tabular-nums">{{ number_format($order->vat_total, 2) }}</dd></div>
+        @endif
         <div class="flex justify-between gap-2 border-t pt-2 text-base font-bold max-md:pt-1.5" style="border-color: var(--app-border)">
-            <dt>{{ __('pos.total_inc_vat') }}</dt>
+            <dt>{{ $vatEnabled ? __('pos.total_inc_vat') : (app()->getLocale() === 'ar' ? 'الإجمالي' : 'Total') }}</dt>
             <dd class="tabular-nums" dir="ltr">{{ number_format($order->total_inc_vat, 2) }} SAR</dd>
         </div>
     </dl>

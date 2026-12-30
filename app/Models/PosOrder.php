@@ -8,12 +8,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PosOrder extends Model
 {
-
-    protected $fillable = [        'branch_id',
+    protected $fillable = ['branch_id',
         'customer_id',
         'cashier_id',
         'order_number',
         'status',
+        'vat_enabled',
         'payment_method',
         'subtotal_ex_vat',
         'discount_ex_vat',
@@ -35,6 +35,7 @@ class PosOrder extends Model
     {
         return [
             'status' => PosOrderStatus::class,
+            'vat_enabled' => 'boolean',
             'subtotal_ex_vat' => 'decimal:2',
             'discount_ex_vat' => 'decimal:2',
             'promo_discount_ex_vat' => 'decimal:2',

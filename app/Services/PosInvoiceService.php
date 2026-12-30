@@ -63,6 +63,7 @@ class PosInvoiceService
                 'loyalty_points_redeemed' => $order->loyalty_points_redeemed,
                 'payment_method' => $order->payment_method,
                 'payment_status' => $order->status === PosOrderStatus::Paid ? 'paid' : 'unpaid',
+                'vat_enabled' => $order->vat_enabled ?? true,
             ]),
         ])->save();
 
@@ -106,6 +107,7 @@ class PosInvoiceService
                 'loyalty_points_redeemed' => $order->loyalty_points_redeemed,
                 'payment_method' => $order->payment_method,
                 'payment_status' => $order->status === PosOrderStatus::Paid ? 'paid' : 'unpaid',
+                'vat_enabled' => $order->vat_enabled ?? true,
                 ...$buyer,
             ]),
         ])->save();
@@ -162,14 +164,26 @@ class PosInvoiceService
      */
     private function mapLineItems(PosOrder $order): array
     {
+        $vatEnabled = $order->vat_enabled ?? true;
         $items = [];
         foreach ($order->line_items as $line) {
+            $serial = trim((string) ($line['serial_number'] ?? ''));
+            $name = self::lineNameWithModifiers($line);
+            $nameAr = filled($line['name_ar'] ?? null) ? (string) $line['name_ar'] : null;
+            if ($serial !== '') {
+                $name .= ' [SN: '.$serial.']';
+                if ($nameAr !== null) {
+                    $nameAr .= ' [SN: '.$serial.']';
+                }
+            }
+
             $items[] = array_filter([
-                'name' => self::lineNameWithModifiers($line),
-                'name_ar' => filled($line['name_ar'] ?? null) ? (string) $line['name_ar'] : null,
+                'name' => $name,
+                'name_ar' => $nameAr,
+                'serial_number' => $serial !== '' ? $serial : null,
                 'quantity' => (float) ($line['quantity'] ?? 1),
                 'unit_price_ex_vat' => (float) ($line['unit_price_ex_vat'] ?? 0),
-                'vat_rate' => (float) ($line['vat_rate'] ?? 15),
+                'vat_rate' => $vatEnabled ? (float) ($line['vat_rate'] ?? 15) : 0.0,
                 'discount_ex_vat' => (float) ($line['discount_ex_vat'] ?? 0),
                 'item_type' => (string) ($line['item_type'] ?? 'item'),
                 'product_id' => isset($line['product_id']) ? (int) $line['product_id'] : null,
@@ -189,7 +203,7 @@ class PosInvoiceService
                 'name' => 'POS sale',
                 'quantity' => 1,
                 'unit_price_ex_vat' => (float) $order->subtotal_ex_vat,
-                'vat_rate' => 15,
+                'vat_rate' => $vatEnabled ? 15 : 0,
                 'discount_ex_vat' => $loyaltyDiscount,
             ];
         }

@@ -7,14 +7,15 @@ use App\Support\Catalog\CatalogI18n;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
-
-    protected $fillable = [        'branch_id',
+    protected $fillable = ['branch_id',
         'product_category_id',
         'sku',
         'item_type',
+        'is_serialized',
         'name_en',
         'name_ar',
         'name_bn',
@@ -40,6 +41,7 @@ class Product extends Model
             'vat_rate' => 'decimal:2',
             'calories' => 'integer',
             'is_active' => 'boolean',
+            'is_serialized' => 'boolean',
             'show_on_homepage' => 'boolean',
             'show_on_menu' => 'boolean',
             'item_type' => ProductItemType::class,
@@ -67,9 +69,14 @@ class Product extends Model
             ->withPivot(['price_ex_vat', 'cost_per_unit']);
     }
 
-    public function productIngredients(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function productIngredients(): HasMany
     {
         return $this->hasMany(ProductIngredient::class);
+    }
+
+    public function serials(): HasMany
+    {
+        return $this->hasMany(ProductSerial::class);
     }
 
     public function displayName(?string $locale = null): string

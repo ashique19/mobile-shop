@@ -9,6 +9,7 @@ use App\Exceptions\InsufficientIngredientStockException;
 use App\Models\BusinessSetting;
 use App\Models\Invoice;
 use App\Models\PosOrder;
+use App\Models\ProductSerial;
 use App\Models\StaffUser;
 use App\Services\Inventory\IngredientStockService;
 use App\Services\Loyalty\LoyaltyService;
@@ -70,10 +71,34 @@ class PosCheckoutService
             $fresh = $locked->fresh();
             $this->ingredientStock->deductForPaidOrder($fresh, $cashier->id);
             $this->loyaltyService->earnForPaidOrder($fresh);
-            $this->posInvoiceService->issueInvoiceForOrder($fresh);
+            $invoice = $this->posInvoiceService->issueInvoiceForOrder($fresh);
+            $this->markSerialsSold($fresh, $invoice);
 
             return $fresh->fresh();
         });
+    }
+
+    private function markSerialsSold(PosOrder $order, Invoice $invoice): void
+    {
+        $serialIds = collect($order->line_items)
+            ->pluck('product_serial_id')
+            ->filter()
+            ->map(static fn ($id): int => (int) $id)
+            ->values()
+            ->all();
+
+        if ($serialIds === []) {
+            return;
+        }
+
+        ProductSerial::query()
+            ->whereIn('id', $serialIds)
+            ->update([
+                'status' => ProductSerial::STATUS_SOLD,
+                'pos_order_id' => $order->id,
+                'invoice_id' => $invoice->id,
+                'sold_at' => now(),
+            ]);
     }
 
     public function checkoutUnpaid(PosOrder $order, StaffUser $cashier): PosOrder

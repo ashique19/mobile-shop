@@ -3,14 +3,14 @@
 namespace App\Services\Pos;
 
 use App\Enums\PosOrderStatus;
+use App\Exceptions\InsufficientIngredientStockException;
 use App\Models\Branch;
 use App\Models\PosOrder;
 use App\Models\Product;
 use App\Models\ProductModifier;
-use App\Exceptions\InsufficientIngredientStockException;
+use App\Models\ProductSerial;
 use App\Models\StaffUser;
 use App\Services\Inventory\IngredientStockService;
-use Illuminate\Support\Str;
 
 class PosOrderService
 {
@@ -262,6 +262,50 @@ class PosOrderService
         return $this->recalculateAndSave($order);
     }
 
+    public function setVatEnabled(PosOrder $order, bool $enabled): PosOrder
+    {
+        $this->assertOpen($order);
+
+        $order->forceFill(['vat_enabled' => $enabled]);
+
+        return $this->recalculateAndSave($order);
+    }
+
+    public function addProductSerial(PosOrder $order, ProductSerial $serial): PosOrder
+    {
+        $this->assertOpen($order);
+
+        if ($serial->status !== ProductSerial::STATUS_IN_STOCK) {
+            throw new \InvalidArgumentException('This serial/IMEI is not available in stock.');
+        }
+
+        $lines = $order->line_items;
+        foreach ($lines as $existing) {
+            if ((int) ($existing['product_serial_id'] ?? 0) === $serial->id) {
+                throw new \InvalidArgumentException('This serial/IMEI is already in the cart.');
+            }
+        }
+
+        $product = $serial->product()->firstOrFail();
+
+        $lines[] = [
+            'product_id' => $product->id,
+            'product_serial_id' => $serial->id,
+            'serial_number' => $serial->serial_number,
+            'item_type' => $product->itemType()->value,
+            'name' => $product->name_en,
+            'name_ar' => $product->name_ar,
+            'quantity' => 1,
+            'unit_price_ex_vat' => (float) $product->price_ex_vat,
+            'vat_rate' => (float) $product->vat_rate,
+            'discount_ex_vat' => 0,
+            'modifier_ids' => [],
+            'modifier_names' => [],
+        ];
+
+        return $this->persistLines($order, $lines);
+    }
+
     public function cancel(PosOrder $order): PosOrder
     {
         $this->assertOpen($order);
@@ -284,14 +328,19 @@ class PosOrderService
     private function recalculateAndSave(PosOrder $order): PosOrder
     {
         $promoAndLoyalty = (float) $order->promo_discount_ex_vat + (float) $order->loyalty_discount_ex_vat;
+        $vatEnabled = $order->vat_enabled ?? true;
+        $linesForTotals = $vatEnabled
+            ? $order->line_items
+            : array_map(static fn (array $line): array => array_merge($line, ['vat_rate' => 0.0]), $order->line_items);
+
         $totals = $this->totals->fromLines(
-            $order->line_items,
+            $linesForTotals,
             $promoAndLoyalty,
         );
 
         $order->forceFill([
             'subtotal_ex_vat' => $totals['subtotal_ex_vat'],
-            'vat_total' => $totals['vat_total'],
+            'vat_total' => $vatEnabled ? $totals['vat_total'] : 0,
             'total_inc_vat' => $totals['total_inc_vat'],
             'discount_ex_vat' => (float) $order->promo_discount_ex_vat + (float) $order->loyalty_discount_ex_vat,
         ])->save();

@@ -10,6 +10,7 @@ use App\Models\Branch;
 use App\Models\BusinessSetting;
 use App\Models\PosOrder;
 use App\Models\Product;
+use App\Models\ProductSerial;
 use App\Services\Inventory\IngredientStockService;
 use App\Services\Operations\ShiftService;
 use App\Services\Pos\PosBranchInsights;
@@ -39,6 +40,10 @@ class Terminal extends Component
     public ?int $orderId = null;
 
     public float $promoDiscount = 0;
+
+    public bool $vatEnabled = true;
+
+    public string $barcodeQuery = '';
 
     /** @var array<int, list<int>> */
     public array $selectedModifiers = [];
@@ -87,10 +92,69 @@ class Terminal extends Component
 
         $this->orderId = $open->id;
         $this->promoDiscount = (float) $open->promo_discount_ex_vat;
+        $this->vatEnabled = $open->vat_enabled ?? true;
 
         $categories = $catalog->categoriesForBranch($branch);
         $this->categoryId = $categories->first()?->id;
 
+    }
+
+    public function updatedVatEnabled(bool $value, PosOrderService $orders): void
+    {
+        try {
+            $orders->setVatEnabled($this->currentOrder(), $value);
+        } catch (\Throwable $e) {
+            report($e);
+            $this->toastError($e->getMessage());
+        }
+    }
+
+    public function scanBarcode(PosOrderService $orders): void
+    {
+        $code = trim($this->barcodeQuery);
+        $this->barcodeQuery = '';
+
+        if ($code === '') {
+            return;
+        }
+
+        try {
+            $order = $this->currentOrder();
+
+            $serial = ProductSerial::query()
+                ->where('serial_number', $code)
+                ->first();
+
+            if ($serial !== null) {
+                $orders->addProductSerial($order, $serial);
+                $this->toastSuccess(($serial->product?->displayName() ?? 'Device').' ['.$serial->serial_number.']');
+
+                return;
+            }
+
+            $product = Product::query()
+                ->where('sku', $code)
+                ->where('is_active', true)
+                ->first();
+
+            if ($product === null) {
+                $this->toastError('No product or serial/IMEI found for: '.$code);
+
+                return;
+            }
+
+            if ($product->is_serialized) {
+                $this->toastError('Serialized device — please scan the unit IMEI / serial barcode.');
+
+                return;
+            }
+
+            $orders->addProduct($order, $product, 1, []);
+            $this->toastSuccess($product->displayName());
+        } catch (\Throwable $e) {
+            report($e);
+            $this->toastError($e->getMessage());
+        }
     }
 
     public function addProduct(int $productId, PosOrderService $orders): void

@@ -89,7 +89,16 @@ class InvoiceIssueService
             numberSeries: InvoiceNumberSeries::forInvoice($invoice),
         );
 
-        $signed = $this->signingFactory->gateway()->signIssuedInvoice($signingRequest, $invoice);
+        $vatEnabled = ($payload['vat_enabled'] ?? true) !== false;
+        $signed = $vatEnabled
+            ? $this->signingFactory->gateway()->signIssuedInvoice($signingRequest, $invoice)
+            : [
+                'invoice_uuid' => $invoiceUuid,
+                'outcome' => null,
+                'icv' => null,
+                'hash' => null,
+                'skipped_zatca' => true,
+            ];
 
         $totals = InvoiceDocumentTotals::compute($lines, $documentDiscount);
 
@@ -97,10 +106,11 @@ class InvoiceIssueService
             'lines' => $payload['lines'] ?? [],
             'invoice_uuid' => $signed['invoice_uuid'] ?? $invoiceUuid,
             'invoice_category' => $invoiceCategory,
+            'vat_enabled' => $vatEnabled,
             'totals' => [
                 'subtotal_ex_vat' => $totals['subtotal_ex_vat'],
-                'total_vat' => $totals['total_vat'],
-                'total_inc_vat' => $totals['total_inc_vat'],
+                'total_vat' => $vatEnabled ? $totals['total_vat'] : 0.0,
+                'total_inc_vat' => $vatEnabled ? $totals['total_inc_vat'] : $totals['subtotal_ex_vat'],
             ],
         ]);
 
@@ -111,7 +121,9 @@ class InvoiceIssueService
             'payload' => $payloadMerge,
         ])->save();
 
-        $invoice->applySubmissionResult($signed);
+        if ($vatEnabled) {
+            $invoice->applySubmissionResult($signed);
+        }
 
         $fresh = $invoice->fresh();
 
