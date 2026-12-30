@@ -90,20 +90,6 @@
                         @endif
                         <div class="min-w-0">
                             <p class="truncate text-sm font-semibold">{{ $displayName }}</p>
-                            @if($branch)
-                                <p class="truncate text-xs text-[var(--app-muted)]">{{ $branch->name }}</p>
-                            @elseif(count($branches) > 1)
-                                <details class="relative text-xs">
-                                    <summary class="cursor-pointer list-none text-[var(--app-accent)]">{{ __('pos.switch_branch') }}</summary>
-                                    <ul class="app-card app-card--flat absolute z-20 mt-1 min-w-[12rem] p-1 shadow-lg">
-                                        @foreach($branches as $b)
-                                            <li>
-                                                <a class="app-nav-link" href="{{ localized_route('admin.pos.terminal', [ $b]) }}">{{ $b->name }}</a>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                </details>
-                            @endif
                         </div>
                     </div>
                     <x-app.locale-switch :current="$locale" class="hidden sm:flex" />

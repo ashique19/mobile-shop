@@ -63,13 +63,13 @@ it('summarizes end of day totals by payment method', function () {
         ->and($summary['by_payment']['cash']['count'])->toBe(1);
 });
 
-it('allows cashier login and loads POS home', function () {
-    ['tenant' => $tenant, 'cashier' => $cashier] = posTenantSetup();
+it('allows cashier login and redirects POS home directly to single branch terminal', function () {
+    ['tenant' => $tenant, 'branch' => $branch, 'cashier' => $cashier] = posTenantSetup();
     BusinessContext::set($tenant);
 
     Livewire::actingAs($cashier, 'tenant')
         ->test(Home::class)
-        ->assertOk();
+        ->assertRedirect(localized_route('admin.pos.terminal', [$branch]));
 });
 
 it('runs livewire add and pay flow', function () {

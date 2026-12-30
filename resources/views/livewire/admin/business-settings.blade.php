@@ -7,14 +7,14 @@
     <label class="mb-4 block min-w-0 sm:hidden">
         <span class="sr-only">{{ __('business.title') }}</span>
         <select class="app-toolbar-select w-full max-w-full" x-model="sectionTab" aria-label="{{ __('business.title') }}">
-            @foreach (['brand', 'legal', 'contact', 'hours', 'branches', 'extras', 'invoicing'] as $key)
+            @foreach (['brand', 'legal', 'contact', 'hours', 'extras', 'invoicing'] as $key)
                 <option value="{{ $key }}">{{ __('business.sections.'.$key) }}</option>
             @endforeach
         </select>
     </label>
 
     <nav class="app-section-tabs app-section-tabs--scroll mb-4 hidden min-w-0 sm:flex" aria-label="{{ __('business.title') }}">
-        @foreach (['brand', 'legal', 'contact', 'hours', 'branches', 'extras', 'invoicing'] as $key)
+        @foreach (['brand', 'legal', 'contact', 'hours', 'extras', 'invoicing'] as $key)
             <button
                 type="button"
                 wire:click="setSection('{{ $key }}')"
