@@ -321,8 +321,8 @@
     @endif
 
     @if($showProductForm && $canWrite)
-        <div class="app-sheet-backdrop fixed inset-0 z-40 bg-black/40" wire:click="$set('showProductForm', false)"></div>
-        <div class="app-sheet fixed inset-x-0 bottom-0 z-50 max-h-[90vh] overflow-y-auto p-4 sm:inset-auto sm:start-1/2 sm:top-1/2 sm:w-full sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl" role="dialog">
+        <div class="app-sheet-backdrop fixed inset-0 z-[65] bg-black/50" wire:click="$set('showProductForm', false)"></div>
+        <div class="app-sheet fixed inset-x-0 bottom-0 z-[70] max-h-[82dvh] overflow-y-auto rounded-t-2xl p-4 sm:inset-auto sm:start-1/2 sm:top-1/2 sm:max-h-[88dvh] sm:w-full sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl" role="dialog">
             <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--app-border)">
                 <h2 class="text-lg font-semibold">{{ $editingProductId ? __('catalog.edit_product') : __('catalog.add_product') }}</h2>
                 <button type="button" class="tap-action-muted h-8 w-8 rounded-full p-0 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg font-bold" wire:click="$set('showProductForm', false)" aria-label="{{ __('catalog.cancel') }}">✕</button>
