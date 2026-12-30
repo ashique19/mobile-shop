@@ -17,7 +17,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
-    <div class="relative flex min-h-screen flex-col justify-center overflow-hidden px-4 py-10 sm:px-6 lg:px-8">
+    <div class="relative flex min-h-dvh flex-col justify-start overflow-hidden px-4 py-5 sm:justify-center sm:px-6 sm:py-10 lg:px-8">
         <!-- Subtle ambient background glow -->
         <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
             <div class="absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-blue-600/20 blur-3xl"></div>
@@ -26,37 +26,37 @@
 
         <div class="relative mx-auto w-full max-w-md">
             <!-- Brand Header -->
-            <div class="mb-8 flex flex-col items-center text-center">
-                <div class="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-slate-900/90 p-2 shadow-xl shadow-blue-950/50 ring-1 ring-sky-400/25">
+            <div class="mb-4 flex flex-col items-center text-center sm:mb-8">
+                <div class="mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900/90 p-1.5 shadow-xl shadow-blue-950/50 ring-1 ring-sky-400/25 sm:mb-4 sm:h-20 sm:w-20 sm:p-2">
                     <img
                         src="{{ $logoUrl }}"
                         alt="{{ $primaryName }}"
                         class="h-full w-full rounded-xl object-contain"
                     >
                 </div>
-                <h1 class="text-2xl font-bold tracking-tight text-white">
+                <h1 class="text-xl font-bold tracking-tight text-white sm:text-2xl">
                     {{ $primaryName }}
                 </h1>
                 @if($secondaryName && $secondaryName !== $primaryName)
-                    <p class="mt-1 text-sm font-medium text-slate-400">
+                    <p class="mt-0.5 text-xs font-medium text-slate-400 sm:mt-1 sm:text-sm">
                         {{ $secondaryName }}
                     </p>
                 @endif
-                <div class="mt-3 inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-3 py-1 text-xs font-medium text-sky-300 ring-1 ring-inset ring-sky-400/25">
+                <div class="mt-2 inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-3 py-1 text-xs font-medium text-sky-300 ring-1 ring-inset ring-sky-400/25 sm:mt-3">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
                     <span>{{ $isRtl ? 'نقطة البيع والمحاسبة · متوافق مع ZATCA' : 'Mobile Shop POS & Accounts · ZATCA Ready' }}</span>
                 </div>
             </div>
 
             <!-- Login Card -->
-            <div class="rounded-2xl bg-slate-900/85 p-6 shadow-2xl shadow-black/40 ring-1 ring-white/10 backdrop-blur-md sm:p-8">
+            <div class="rounded-2xl bg-slate-900/85 p-5 shadow-2xl shadow-black/40 ring-1 ring-white/10 backdrop-blur-md sm:p-8">
                 @if (session('status'))
-                    <div class="mb-4 rounded-xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300 ring-1 ring-emerald-500/30" role="status">
+                    <div class="mb-3 rounded-xl bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-300 ring-1 ring-emerald-500/30 sm:mb-4 sm:py-3" role="status">
                         {{ session('status') }}
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('admin.login.store') }}" class="space-y-5">
+                <form method="POST" action="{{ route('admin.login.store') }}" class="space-y-3.5 sm:space-y-5">
                     @csrf
 
                     <div>
@@ -73,14 +73,14 @@
                             autocomplete="username"
                             placeholder="owner@example.test"
                             @class([
-                                'mt-1.5 block w-full rounded-xl border bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 shadow-sm transition focus:outline-none focus:ring-2',
+                                'mt-1 block w-full rounded-xl border bg-slate-950/80 px-4 py-2.5 text-sm text-white placeholder-slate-500 shadow-sm transition focus:outline-none focus:ring-2 sm:mt-1.5 sm:py-3',
                                 'border-red-500/70 focus:border-red-400 focus:ring-red-500/30' => $errors->has('email'),
                                 'border-slate-700/80 focus:border-sky-400 focus:ring-sky-500/30' => ! $errors->has('email'),
                             ])
                             @if($errors->has('email')) aria-invalid="true" @endif
                         >
                         @error('email')
-                            <p class="mt-1.5 text-xs font-medium text-red-400" role="alert">{{ $message }}</p>
+                            <p class="mt-1 text-xs font-medium text-red-400" role="alert">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -96,19 +96,19 @@
                             autocomplete="current-password"
                             placeholder="••••••••"
                             @class([
-                                'mt-1.5 block w-full rounded-xl border bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 shadow-sm transition focus:outline-none focus:ring-2',
+                                'mt-1 block w-full rounded-xl border bg-slate-950/80 px-4 py-2.5 text-sm text-white placeholder-slate-500 shadow-sm transition focus:outline-none focus:ring-2 sm:mt-1.5 sm:py-3',
                                 'border-red-500/70 focus:border-red-400 focus:ring-red-500/30' => $errors->has('password'),
                                 'border-slate-700/80 focus:border-sky-400 focus:ring-sky-500/30' => ! $errors->has('password'),
                             ])
                             @if($errors->has('password')) aria-invalid="true" @endif
                         >
                         @error('password')
-                            <p class="mt-1.5 text-xs font-medium text-red-400" role="alert">{{ $message }}</p>
+                            <p class="mt-1 text-xs font-medium text-red-400" role="alert">{{ $message }}</p>
                         @enderror
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-                        <label class="inline-flex min-h-10 cursor-pointer items-center gap-2 text-slate-300">
+                        <label class="inline-flex min-h-9 cursor-pointer items-center gap-2 text-slate-300">
                             <input
                                 type="checkbox"
                                 name="remember"
@@ -118,7 +118,7 @@
                         </label>
                         <a
                             href="{{ route('admin.password.request') }}"
-                            class="inline-flex min-h-10 items-center font-medium text-sky-400 underline-offset-4 transition hover:text-sky-300 hover:underline"
+                            class="inline-flex min-h-9 items-center font-medium text-sky-400 underline-offset-4 transition hover:text-sky-300 hover:underline"
                         >
                             {{ __('auth.forgot_password') }}
                         </a>
@@ -126,7 +126,7 @@
 
                     <button
                         type="submit"
-                        class="flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:from-blue-500 hover:to-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/50 focus:ring-offset-2 focus:ring-offset-slate-900 active:scale-[0.99]"
+                        class="flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:from-blue-500 hover:to-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/50 focus:ring-offset-2 focus:ring-offset-slate-900 active:scale-[0.99] sm:py-3"
                     >
                         {{ __('pos.sign_in') }}
                     </button>
@@ -134,7 +134,7 @@
             </div>
 
             <!-- Footer -->
-            <p class="mt-6 text-center text-xs text-slate-500">
+            <p class="mt-4 text-center text-xs text-slate-500 sm:mt-6">
                 &copy; {{ date('Y') }} {{ $primaryName }}
             </p>
         </div>
