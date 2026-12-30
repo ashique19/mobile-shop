@@ -51,7 +51,7 @@ final class BusinessSettingDisplayName
             }
         }
 
-        return (string) (config('app.name') ?: 'Fancy Coffee');
+        return (string) (config('app.name') ?: 'مؤسسة هيبة سهام التجارية');
     }
 
     public static function usesRtlName(?string $locale = null): bool

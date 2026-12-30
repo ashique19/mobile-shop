@@ -118,9 +118,9 @@ class FancyCoffeeBrandContent
      */
     public static function tenantSettings(): array
     {
-        $settings = CafeThemePreset::settings('Fancy Coffee', 'فانسي كوفي', 'en');
-        $settings['default_locale'] = 'en';
-        $settings['theme']['logo_url'] = null;
+        $settings = CafeThemePreset::settings('Haybat Siham Trading Est.', 'مؤسسة هيبة سهام التجارية', 'ar');
+        $settings['default_locale'] = 'ar';
+        $settings['theme']['logo_url'] = 'images/mobile-shop-logo.svg';
         $settings['legal_entity']['address'] = 'Al Rawdah, Prince Sultan Rd., Jeddah 23432, Saudi Arabia';
         $settings['legal_entity']['address_ar'] = 'الروضة، طريق الأمير سلطان، جدة ٢٣٤٣٢، المملكة العربية السعودية';
         $settings['content']['cafe'] = self::cafeContent();
