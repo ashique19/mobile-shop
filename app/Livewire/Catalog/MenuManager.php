@@ -108,6 +108,12 @@ class MenuManager extends Component
 
     public string $newSerialCost = '';
 
+    public ?int $qtyProductId = null;
+
+    public string $qtyDelta = '';
+
+    public string $qtyExact = '';
+
     public bool $productShowOnHomepage = false;
 
     public bool $productShowOnMenu = true;

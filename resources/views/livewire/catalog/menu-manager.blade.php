@@ -147,14 +147,15 @@
                                         <span>IMEI ({{ $inStockSerials }})</span>
                                     </button>
                                 @elseif($product->itemType() !== \App\Enums\ProductItemType::Service)
-                                    <a
-                                        href="{{ localized_route('admin.inventory') }}"
+                                    <button
+                                        type="button"
+                                        wire:click="openQtyModal({{ $product->id }})"
                                         class="tap-action-muted h-8 rounded-lg px-3 inline-flex items-center justify-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200"
-                                        title="{{ app()->getLocale() === 'ar' ? 'تعديل الكمية في المخزون' : 'Manage stock quantity in Inventory' }}"
+                                        title="{{ app()->getLocale() === 'ar' ? 'تعديل الكمية في المخزون' : 'Add or set stock quantity' }}"
                                         data-testid="product-qty-btn-{{ $product->id }}"
                                     >
                                         <span>{{ app()->getLocale() === 'ar' ? 'الكمية' : 'Qty' }} ({{ (int) ($product->stock_qty ?? 0) }})</span>
-                                    </a>
+                                    </button>
                                 @endif
                                 <div class="flex items-center gap-1 ms-auto">
                                     @if(($googleMapsConnected ?? false) && filled($googleMapsLocationTitle ?? null))
@@ -812,6 +813,44 @@
                     </ul>
                 @endif
             </div>
+        </div>
+    @endif
+
+    @if($qtyProduct && $canWrite)
+        @php($isArQty = app()->getLocale() === 'ar')
+        <div class="app-sheet-backdrop fixed inset-0 z-[65] bg-black/50" wire:click="$set('qtyProductId', null)"></div>
+        <div class="app-sheet fixed inset-x-0 bottom-0 z-[70] max-h-[85dvh] overflow-y-auto rounded-t-2xl p-4 sm:inset-auto sm:start-1/2 sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl" role="dialog" data-testid="catalog-qty-modal">
+            <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--app-border)">
+                <div class="min-w-0">
+                    <h2 class="truncate text-base font-bold">{{ $qtyProduct->displayName() }}</h2>
+                    <p class="text-xs text-[var(--app-muted)]">{{ $isArQty ? 'الكمية الحالية: ' : 'Current stock: ' }}{{ (int) ($qtyProduct->stock_qty ?? 0) }}</p>
+                </div>
+                <button type="button" class="tap-action-muted flex h-8 w-8 items-center justify-center rounded-full p-0 text-sm font-bold" wire:click="$set('qtyProductId', null)">✕</button>
+            </div>
+
+            <form wire:submit="applyAddQty" class="mt-4 space-y-2">
+                <label class="block text-xs font-semibold text-[var(--app-muted)]">
+                    {{ $isArQty ? 'إضافة شحنة جديدة (+كمية)' : 'Receive New Shipment (+Qty)' }}
+                </label>
+                <div class="flex gap-2">
+                    <input type="number" min="1" step="1" wire:model="qtyDelta" class="field-touch flex-1 text-sm" placeholder="e.g. 50" autofocus>
+                    <button type="submit" class="tap-action-primary px-4 text-sm font-semibold">
+                        {{ $isArQty ? 'إضافة' : 'Add Stock' }}
+                    </button>
+                </div>
+            </form>
+
+            <form wire:submit="applySetQty" class="mt-4 border-t pt-4 space-y-2" style="border-color: var(--app-border)">
+                <label class="block text-xs font-semibold text-[var(--app-muted)]">
+                    {{ $isArQty ? 'أو تعيين الكمية الفعلية (جرد)' : 'Or Set Exact Stock Count' }}
+                </label>
+                <div class="flex gap-2">
+                    <input type="number" min="0" step="1" wire:model="qtyExact" class="field-touch flex-1 text-sm">
+                    <button type="submit" class="tap-action-muted px-4 text-sm font-semibold">
+                        {{ $isArQty ? 'حفظ' : 'Set Qty' }}
+                    </button>
+                </div>
+            </form>
         </div>
     @endif
 </div>
