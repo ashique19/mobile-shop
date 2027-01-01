@@ -27,13 +27,6 @@
                 >{{ $label }}</button>
             @endforeach
         </div>
-        <label class="ms-auto flex w-full flex-wrap items-center gap-2 text-xs font-medium text-[var(--app-muted)] sm:w-auto">
-            <span>{{ __('catalog.price_mode') }}</span>
-            <select wire:model.live="priceMode" class="app-toolbar-select min-h-11 flex-1 sm:flex-none">
-                <option value="ex">{{ __('catalog.price_ex_vat') }}</option>
-                <option value="inc">{{ __('catalog.price_inc_vat') }}</option>
-            </select>
-        </label>
     </div>
 
     @if ($tab === 'categories')
