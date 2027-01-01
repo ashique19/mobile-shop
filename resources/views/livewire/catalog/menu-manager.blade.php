@@ -327,7 +327,18 @@
                 @if($catalogI18nReady ?? false)
                     <x-form.input :label="__('catalog.name_bn')" name="categoryNameBn" wire:model="categoryNameBn" />
                 @endif
-                <x-form.input :label="__('catalog.icon_key')" name="categoryIconKey" wire:model="categoryIconKey" />
+                <x-form.select :label="__('catalog.icon_key')" name="categoryIconKey" wire:model="categoryIconKey">
+                    <option value="squares">{{ app()->getLocale() === 'ar' ? 'أجهزة / عام (مربعات)' : 'Devices / Grid (squares)' }}</option>
+                    <option value="cube">{{ app()->getLocale() === 'ar' ? 'منتجات / إكسسوارات (مكعب)' : 'Products / Accessories (cube)' }}</option>
+                    <option value="clock">{{ app()->getLocale() === 'ar' ? 'ساعات ذكية (ساعة)' : 'Smartwatches / Time (clock)' }}</option>
+                    <option value="shield">{{ app()->getLocale() === 'ar' ? 'حماية وكفرات (درع)' : 'Cases & Protection (shield)' }}</option>
+                    <option value="briefcase">{{ app()->getLocale() === 'ar' ? 'خدمات وصيانة (حقيبة)' : 'Repairs & Services (briefcase)' }}</option>
+                    <option value="cart">{{ app()->getLocale() === 'ar' ? 'مبيعات (سلة)' : 'Sales (cart)' }}</option>
+                    <option value="chart">{{ app()->getLocale() === 'ar' ? 'مميز (مخطط)' : 'Featured (chart)' }}</option>
+                    <option value="document">{{ app()->getLocale() === 'ar' ? 'مستندات / شرائح (مستند)' : 'SIM / Plans (document)' }}</option>
+                    <option value="paint">{{ app()->getLocale() === 'ar' ? 'ألوان وإكسسوارات (لوحة)' : 'Style / Covers (paint)' }}</option>
+                    <option value="clipboard">{{ app()->getLocale() === 'ar' ? 'طلبات (قائمة)' : 'Orders / List (clipboard)' }}</option>
+                </x-form.select>
                 <x-form.toggle wire:model="categoryActive" name="categoryActive" :label="__('catalog.active')" />
                 <x-ui.livewire-action type="submit" target="saveCategory" loading="saving" class="tap-action-primary w-full" variant="primary">{{ __('catalog.save') }}</x-ui.livewire-action>
             </form>
