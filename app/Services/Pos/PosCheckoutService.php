@@ -5,10 +5,12 @@ namespace App\Services\Pos;
 use App\Enums\InvoiceDocumentType;
 use App\Enums\PosOrderStatus;
 use App\Enums\PosPaymentMethod;
+use App\Enums\ProductItemType;
 use App\Exceptions\InsufficientIngredientStockException;
 use App\Models\BusinessSetting;
 use App\Models\Invoice;
 use App\Models\PosOrder;
+use App\Models\Product;
 use App\Models\ProductSerial;
 use App\Models\StaffUser;
 use App\Services\Inventory\IngredientStockService;
@@ -17,6 +19,7 @@ use App\Services\Operations\InventoryDeductionService;
 use App\Services\PosInvoiceService;
 use App\Support\Invoicing\StandardBuyerPayload;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PosCheckoutService
 {
@@ -73,9 +76,37 @@ class PosCheckoutService
             $this->loyaltyService->earnForPaidOrder($fresh);
             $invoice = $this->posInvoiceService->issueInvoiceForOrder($fresh);
             $this->markSerialsSold($fresh, $invoice);
+            $this->deductNonSerializedStock($fresh);
 
             return $fresh->fresh();
         });
+    }
+
+    private function deductNonSerializedStock(PosOrder $order): void
+    {
+        if (! Schema::hasColumn('products', 'stock_qty')) {
+            return;
+        }
+
+        foreach ($order->line_items ?? [] as $line) {
+            if (! empty($line['product_serial_id'])) {
+                continue;
+            }
+            $productId = isset($line['product_id']) ? (int) $line['product_id'] : 0;
+            $qty = max(0, (int) round((float) ($line['quantity'] ?? 0)));
+            if ($productId <= 0 || $qty <= 0) {
+                continue;
+            }
+
+            $product = Product::query()->find($productId);
+            if ($product === null || $product->is_serialized || $product->itemType() === ProductItemType::Service) {
+                continue;
+            }
+
+            $product->forceFill([
+                'stock_qty' => max(0, (int) $product->stock_qty - $qty),
+            ])->save();
+        }
     }
 
     private function markSerialsSold(PosOrder $order, Invoice $invoice): void
