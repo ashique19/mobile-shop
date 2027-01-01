@@ -146,6 +146,15 @@
                                     >
                                         <span>IMEI ({{ $inStockSerials }})</span>
                                     </button>
+                                @elseif($product->itemType() !== \App\Enums\ProductItemType::Service)
+                                    <a
+                                        href="{{ localized_route('admin.inventory') }}"
+                                        class="tap-action-muted h-8 rounded-lg px-3 inline-flex items-center justify-center gap-1 text-xs font-bold text-slate-700 dark:text-slate-200"
+                                        title="{{ app()->getLocale() === 'ar' ? 'تعديل الكمية في المخزون' : 'Manage stock quantity in Inventory' }}"
+                                        data-testid="product-qty-btn-{{ $product->id }}"
+                                    >
+                                        <span>{{ app()->getLocale() === 'ar' ? 'الكمية' : 'Qty' }} ({{ (int) ($product->stock_qty ?? 0) }})</span>
+                                    </a>
                                 @endif
                                 <div class="flex items-center gap-1 ms-auto">
                                     @if(($googleMapsConnected ?? false) && filled($googleMapsLocationTitle ?? null))
