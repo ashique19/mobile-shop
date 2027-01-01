@@ -2,38 +2,40 @@
 
 namespace App\Livewire\Catalog;
 
+use App\Business\BusinessContext;
 use App\Enums\ProductItemType;
 use App\Livewire\Concerns\DispatchesToasts;
+use App\Livewire\Concerns\ResolvesBusinessContext;
 use App\Livewire\Concerns\ValidatesFieldsLive;
-use App\Support\Validation\FieldValidationRules;
+use App\Models\BusinessSetting;
 use App\Models\Ingredient;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductIngredient;
 use App\Models\ProductModifier;
-use App\Support\Inventory\IngredientInventorySchema;
-use App\Models\BusinessSetting;
+use App\Models\ProductSerial;
+use App\Services\GoogleMaps\GoogleBusinessProfileService;
 use App\Support\Catalog\CatalogI18n;
 use App\Support\Catalog\ProductStorefrontVisibility;
+use App\Support\Inventory\IngredientInventorySchema;
 use App\Support\VatPricing;
-use App\Business\BusinessContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use App\Livewire\Concerns\ResolvesBusinessContext;
 
 #[Layout('layouts.pos')]
 class MenuManager extends Component
 {
-    use ResolvesBusinessContext;
     use AuthorizesRequests;
     use DispatchesToasts;
+    use ResolvesBusinessContext;
     use ValidatesFieldsLive;
     use WithFileUploads;
-
 
     public string $tab = 'products';
 
@@ -96,6 +98,16 @@ class MenuManager extends Component
 
     public bool $productActive = true;
 
+    public bool $productIsSerialized = false;
+
+    public bool $showSerialsModal = false;
+
+    public ?int $serialsProductId = null;
+
+    public string $newSerialInput = '';
+
+    public string $newSerialCost = '';
+
     public bool $productShowOnHomepage = false;
 
     public bool $productShowOnMenu = true;
@@ -130,7 +142,7 @@ class MenuManager extends Component
 
     public ?int $ingredientsProductId = null;
 
-  /** @var list<array{ingredient_id: int|string, quantity_per_unit: string}> */
+    /** @var list<array{ingredient_id: int|string, quantity_per_unit: string}> */
     public array $ingredientLines = [];
 
     public string $quickIngredientNameEn = '';
@@ -247,6 +259,7 @@ class MenuManager extends Component
             $this->productCalories = $product->calories !== null ? (string) $product->calories : '';
             $this->productPriceIncVat = true;
             $this->productActive = (bool) $product->is_active;
+            $this->productIsSerialized = (bool) ($product->is_serialized ?? false);
             $this->productShowOnHomepage = ProductStorefrontVisibility::columnsExist()
                 ? (bool) $product->show_on_homepage
                 : false;
@@ -344,22 +357,22 @@ class MenuManager extends Component
 
         if ($this->productImageUpload !== null) {
             $dir = public_path('images/products');
-            if (! \Illuminate\Support\Facades\File::isDirectory($dir)) {
-                \Illuminate\Support\Facades\File::makeDirectory($dir, 0755, true, true);
+            if (! File::isDirectory($dir)) {
+                File::makeDirectory($dir, 0755, true, true);
             }
             $ext = strtolower($this->productImageUpload->getClientOriginalExtension() ?: 'webp');
             if (! in_array($ext, ['webp', 'png', 'jpg', 'jpeg'], true)) {
                 $ext = 'webp';
             }
-            $filename = 'prod-' . substr(hash('sha256', $this->productImageUpload->getRealPath() . microtime(true)), 0, 12) . '.' . $ext;
+            $filename = 'prod-'.substr(hash('sha256', $this->productImageUpload->getRealPath().microtime(true)), 0, 12).'.'.$ext;
             $contents = file_get_contents($this->productImageUpload->getRealPath());
-            \Illuminate\Support\Facades\File::put($dir . DIRECTORY_SEPARATOR . $filename, $contents);
-            $validated['productImageUrl'] = 'images/products/' . $filename;
+            File::put($dir.DIRECTORY_SEPARATOR.$filename, $contents);
+            $validated['productImageUrl'] = 'images/products/'.$filename;
         }
 
         $vatRate = (float) $validated['productVatRate'];
         $syncData = [];
-        $hasModifierCostCol = \Illuminate\Support\Facades\Schema::hasColumn('product_product_modifier', 'cost_per_unit');
+        $hasModifierCostCol = Schema::hasColumn('product_product_modifier', 'cost_per_unit');
 
         if ($hasModifiers) {
             $exPrices = [];
@@ -394,7 +407,11 @@ class MenuManager extends Component
             'item_type' => $validated['productItemType'],
         ];
 
-        if (\Illuminate\Support\Facades\Schema::hasColumn('products', 'cost_per_unit')) {
+        if (Schema::hasColumn('products', 'is_serialized')) {
+            $payload['is_serialized'] = $this->productIsSerialized;
+        }
+
+        if (Schema::hasColumn('products', 'cost_per_unit')) {
             $payload['cost_per_unit'] = (! $hasModifiers && $validated['productCostInput'] !== null && $validated['productCostInput'] !== '')
                 ? (float) $validated['productCostInput']
                 : null;
@@ -604,7 +621,7 @@ class MenuManager extends Component
         $this->toastSuccess(__('inventory.saved'));
     }
 
-    public function openGoogleMapsModal(\App\Services\GoogleMaps\GoogleBusinessProfileService $google): void
+    public function openGoogleMapsModal(GoogleBusinessProfileService $google): void
     {
         $this->authorizeCatalogWrite();
         $this->googleMapsError = null;
@@ -622,7 +639,7 @@ class MenuManager extends Component
         }
     }
 
-    public function saveGoogleLocation(\App\Services\GoogleMaps\GoogleBusinessProfileService $google): void
+    public function saveGoogleLocation(GoogleBusinessProfileService $google): void
     {
         $this->authorizeCatalogWrite();
         if ($this->selectedGoogleLocation === '') {
@@ -641,7 +658,7 @@ class MenuManager extends Component
         $this->toastSuccess('Google Maps location saved.');
     }
 
-    public function syncAllToGoogleMaps(\App\Services\GoogleMaps\GoogleBusinessProfileService $google): void
+    public function syncAllToGoogleMaps(GoogleBusinessProfileService $google): void
     {
         $this->authorizeCatalogWrite();
         $this->googleMapsError = null;
@@ -655,7 +672,7 @@ class MenuManager extends Component
         }
     }
 
-    public function syncProductToGoogleMaps(int $productId, \App\Services\GoogleMaps\GoogleBusinessProfileService $google): void
+    public function syncProductToGoogleMaps(int $productId, GoogleBusinessProfileService $google): void
     {
         $this->authorizeCatalogWrite();
         $this->googleMapsError = null;
@@ -669,7 +686,7 @@ class MenuManager extends Component
         }
     }
 
-    public function disconnectGoogleMaps(\App\Services\GoogleMaps\GoogleBusinessProfileService $google): void
+    public function disconnectGoogleMaps(GoogleBusinessProfileService $google): void
     {
         $this->authorizeCatalogWrite();
         $google->disconnect(BusinessSetting::singleton());
@@ -679,7 +696,7 @@ class MenuManager extends Component
         $this->toastSuccess('Google Maps disconnected.');
     }
 
-    public function render(\App\Services\GoogleMaps\GoogleBusinessProfileService $google): View
+    public function render(GoogleBusinessProfileService $google): View
     {
         $categories = $this->categoryQuery()->orderBy('sort_order')->orderBy('name_en')->get();
         $products = $this->productQuery()->with(['category', 'modifiers'])->orderBy('sort_order')->orderBy('name_en')->get();
@@ -702,7 +719,108 @@ class MenuManager extends Component
             'googleMapsLocationTitle' => $google->selectedLocationTitle($tenant),
             'googleMapsLastSyncedAt' => $google->lastSyncedAt($tenant),
             'googleMapsSyncedProducts' => $google->syncedProductsMap($tenant),
+            'serialCounts' => Schema::hasTable('product_serials')
+                ? ProductSerial::query()
+                    ->where('status', ProductSerial::STATUS_IN_STOCK)
+                    ->selectRaw('product_id, COUNT(*) as aggregate')
+                    ->groupBy('product_id')
+                    ->pluck('aggregate', 'product_id')
+                    ->map(static fn ($v): int => (int) $v)
+                    ->all()
+                : [],
+            'serialsProduct' => $this->serialsProductId !== null
+                ? Product::query()->find($this->serialsProductId)
+                : null,
+            'activeSerials' => ($this->showSerialsModal && $this->serialsProductId !== null && Schema::hasTable('product_serials'))
+                ? ProductSerial::query()
+                    ->where('product_id', $this->serialsProductId)
+                    ->orderByRaw("CASE WHEN status = 'in_stock' THEN 0 ELSE 1 END")
+                    ->latest('id')
+                    ->limit(100)
+                    ->get()
+                : collect(),
         ]);
+    }
+
+    public function openSerialsModal(int $productId): void
+    {
+        $this->authorizeCatalogWrite();
+        $product = Product::query()->findOrFail($productId);
+        $this->serialsProductId = $product->id;
+        $this->newSerialInput = '';
+        $this->newSerialCost = $product->cost_per_unit !== null ? (string) (float) $product->cost_per_unit : '';
+        $this->showSerialsModal = true;
+    }
+
+    public function addSerials(): void
+    {
+        $this->authorizeCatalogWrite();
+
+        if ($this->serialsProductId === null) {
+            return;
+        }
+
+        $product = Product::query()->findOrFail($this->serialsProductId);
+        $raw = preg_split('/[\r\n,]+/', $this->newSerialInput) ?: [];
+        $codes = array_values(array_unique(array_filter(array_map('trim', $raw), static fn (string $v): bool => $v !== '')));
+
+        if ($codes === []) {
+            $this->toastError('Enter or scan at least one IMEI / serial number.');
+
+            return;
+        }
+
+        $cost = trim($this->newSerialCost) !== '' ? (float) $this->newSerialCost : ($product->cost_per_unit !== null ? (float) $product->cost_per_unit : null);
+        $added = 0;
+        $skipped = 0;
+
+        foreach ($codes as $code) {
+            $exists = ProductSerial::query()->where('serial_number', $code)->exists();
+            if ($exists) {
+                $skipped++;
+
+                continue;
+            }
+
+            ProductSerial::query()->create([
+                'product_id' => $product->id,
+                'branch_id' => $product->branch_id,
+                'serial_number' => $code,
+                'cost_price' => $cost,
+                'status' => ProductSerial::STATUS_IN_STOCK,
+            ]);
+            $added++;
+        }
+
+        $this->newSerialInput = '';
+        if ($added > 0) {
+            $msg = "Added {$added} IMEI/serial(s) to stock.";
+            if ($skipped > 0) {
+                $msg .= " ({$skipped} duplicate skipped)";
+            }
+            $this->toastSuccess($msg);
+        } else {
+            $this->toastError("All {$skipped} serial(s) already exist.");
+        }
+    }
+
+    public function deleteSerial(int $serialId): void
+    {
+        $this->authorizeCatalogWrite();
+
+        $serial = ProductSerial::query()->find($serialId);
+        if ($serial === null) {
+            return;
+        }
+
+        if ($serial->status !== ProductSerial::STATUS_IN_STOCK) {
+            $this->toastError('Sold serial numbers cannot be deleted.');
+
+            return;
+        }
+
+        $serial->delete();
+        $this->toastSuccess('Serial removed from stock.');
     }
 
     private function authorizeCatalogWrite(): void
