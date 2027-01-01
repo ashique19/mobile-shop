@@ -142,6 +142,7 @@ class InventoryManager extends Component
             })->values();
         }
 
+        $this->ensurePermissionTeam();
         $adjustProduct = $this->adjustProductId !== null ? Product::query()->find($this->adjustProductId) : null;
 
         return view('livewire.catalog.inventory-manager', [
@@ -154,6 +155,14 @@ class InventoryManager extends Component
 
     private function authorizeWrite(): void
     {
+        $this->ensurePermissionTeam();
         abort_unless(auth('tenant')->user()?->can('staff.manage'), 403);
+    }
+
+    private function ensurePermissionTeam(): void
+    {
+        $this->resolveBusiness();
+        BusinessContext::set($this->tenant);
+        app(PermissionRegistrar::class)->setPermissionsTeamId($this->tenant->id);
     }
 }
