@@ -17,7 +17,7 @@ return [
     'inactive' => 'Inactive',
     'name' => 'Name',
     'email' => 'Email',
-    'password' => 'Password (min 12)',
+    'password' => 'Password',
     'no_branch' => 'No default branch',
     'branch_assign' => 'Home branch',
     'roles' => 'Roles',

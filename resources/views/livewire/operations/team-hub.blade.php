@@ -23,7 +23,7 @@
                     <li class="app-card flex flex-wrap items-center justify-between gap-2 p-3">
                         <div>
                             <p class="font-medium">{{ $member->name }}</p>
-                            <p class="text-xs text-[var(--app-muted)]">{{ $member->email }} · {{ $member->branch?->name ?? '—' }}</p>
+                            <p class="text-xs text-[var(--app-muted)]">{{ $member->email }}</p>
                             <p class="mt-1 flex flex-wrap gap-1">
                                 @foreach ($member->getRoleNames() as $role)
                                     <span class="pos-status-pill pos-status-pill--paid">{{ $role }}</span>
@@ -169,13 +169,7 @@
                 @endif
                 <x-form.input :label="__('operations.name')" name="staffName" wire:model="staffName" required />
                 <x-form.input type="email" :label="__('operations.email')" name="staffEmail" wire:model="staffEmail" required />
-                <x-form.input type="password" :label="__('operations.password')" name="staffPassword" wire:model="staffPassword" hint="Minimum 8 characters" :required="! $editingStaffId" />
-                <x-form.select :label="__('operations.branch_assign')" name="staffBranchId" wire:model="staffBranchId">
-                    <option value="">{{ __('operations.no_branch') }}</option>
-                    @foreach ($branches as $branch)
-                        <option value="{{ $branch->id }}">{{ $branch->name }}</option>
-                    @endforeach
-                </x-form.select>
+                <x-form.input type="password" :label="__('operations.password')" name="staffPassword" wire:model="staffPassword" hint="{{ app()->getLocale() === 'ar' ? '8 أحرف على الأقل' : 'Minimum 8 characters' }}" :required="! $editingStaffId" />
                 <fieldset>
                     <legend class="text-xs font-medium">{{ __('operations.roles') }} <span class="text-rose-600">*</span></legend>
                     <div class="mt-2 flex flex-wrap gap-2">
