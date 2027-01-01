@@ -179,6 +179,16 @@
         </button>
     </div>
 
+    <label class="block text-sm font-medium">
+        {{ app()->getLocale() === 'ar' ? 'ملاحظة على الطلب (اختياري)' : 'Order note (optional)' }}
+        <textarea
+            wire:model.blur="orderNote"
+            rows="2"
+            class="field-touch mt-1 w-full text-sm"
+            placeholder="{{ app()->getLocale() === 'ar' ? 'اكتب ملاحظة للعميل أو الضمان...' : 'Add a note for this sale or warranty...' }}"
+        ></textarea>
+    </label>
+
     <div class="flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm" style="border-color: var(--app-border); background: var(--app-surface)">
         <div>
             <span class="font-semibold">{{ app()->getLocale() === 'ar' ? 'ضريبة القيمة المضافة / ZATCA' : 'VAT / ZATCA (15%)' }}</span>

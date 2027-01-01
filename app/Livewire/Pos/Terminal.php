@@ -45,6 +45,8 @@ class Terminal extends Component
 
     public string $barcodeQuery = '';
 
+    public string $orderNote = '';
+
     /** @var array<int, list<int>> */
     public array $selectedModifiers = [];
 
@@ -93,10 +95,29 @@ class Terminal extends Component
         $this->orderId = $open->id;
         $this->promoDiscount = (float) $open->promo_discount_ex_vat;
         $this->vatEnabled = $open->vat_enabled ?? true;
+        $this->orderNote = (string) data_get($open->metadata, 'note', '');
 
         $categories = $catalog->categoriesForBranch($branch);
         $this->categoryId = $categories->first()?->id;
 
+    }
+
+    public function updatedOrderNote(string $value): void
+    {
+        try {
+            $order = $this->currentOrder();
+            $metadata = is_array($order->metadata) ? $order->metadata : [];
+            $trimmed = trim($value);
+            if ($trimmed === '') {
+                unset($metadata['note']);
+            } else {
+                $metadata['note'] = $trimmed;
+            }
+            $order->forceFill(['metadata' => $metadata])->save();
+        } catch (\Throwable $e) {
+            report($e);
+            $this->toastError($e->getMessage());
+        }
     }
 
     public function updatedVatEnabled(bool $value, PosOrderService $orders): void

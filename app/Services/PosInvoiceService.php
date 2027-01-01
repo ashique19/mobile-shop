@@ -64,6 +64,7 @@ class PosInvoiceService
                 'payment_method' => $order->payment_method,
                 'payment_status' => $order->status === PosOrderStatus::Paid ? 'paid' : 'unpaid',
                 'vat_enabled' => $order->vat_enabled ?? true,
+                'order_note' => data_get($order->metadata, 'note'),
             ]),
         ])->save();
 
