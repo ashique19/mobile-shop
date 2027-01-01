@@ -64,15 +64,6 @@
                     <option value="month">{{ __('reports.grain_month') }}</option>
                 </select>
             </label>
-            <label class="form-field min-w-[9rem] flex-1">
-                <span class="form-field__label">{{ __('reports.branch_filter') }}</span>
-                <select wire:model.live="branchId" class="form-field__control">
-                    <option value="">{{ __('reports.all_branches') }}</option>
-                    @foreach ($branches as $b)
-                        <option value="{{ $b->id }}">{{ $b->name }}</option>
-                    @endforeach
-                </select>
-            </label>
         </div>
     </section>
 
@@ -82,6 +73,77 @@
         <x-app.stat-card :label="__('reports.vat_collected')" :value="number_format($summary['vat_total'], 2).' SAR'" icon="shield" />
         <x-app.stat-card :label="__('reports.aov')" :value="number_format($summary['avg_order_value'], 2).' SAR'" icon="clock" />
     </div>
+
+    {{-- Item Sales, Cost & Profit Summary Table --}}
+    @php
+        $isAr = app()->getLocale() === 'ar';
+        $itemRows = $itemsSummary['items'] ?? [];
+        $itemTotals = $itemsSummary['totals'] ?? ['qty' => 0, 'revenue' => 0, 'cost' => 0, 'profit' => 0];
+    @endphp
+    <section class="app-card mt-4 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="text-sm font-semibold">{{ $isAr ? 'ملخص مبيعات وأرباح الأصناف' : 'Item Sales, Cost & Profit Summary' }}</h2>
+                <p class="text-xs text-[var(--app-muted)]">{{ $dateFrom }} — {{ $dateTo }}</p>
+            </div>
+        </div>
+
+        @if ($itemRows === [])
+            <p class="mt-4 text-sm text-[var(--app-muted)]">{{ $isAr ? 'لا توجد مبيعات في هذه الفترة.' : 'No item sales in this date range.' }}</p>
+        @else
+            <div class="mt-3 overflow-x-auto">
+                <table class="w-full text-start text-sm">
+                    <thead>
+                        <tr class="border-b text-xs uppercase text-[var(--app-muted)]" style="border-color: var(--app-border)">
+                            <th class="py-2 pe-3 text-start font-semibold">{{ $isAr ? 'اسم الصنف' : 'Item Name' }}</th>
+                            <th class="px-2 py-2 text-end font-semibold">{{ $isAr ? 'الكمية المباعة' : 'Sales Qty' }}</th>
+                            <th class="px-2 py-2 text-end font-semibold">{{ $isAr ? 'الإيراد' : 'Revenue' }}</th>
+                            <th class="px-2 py-2 text-end font-semibold">{{ $isAr ? 'التكلفة' : 'Cost' }}</th>
+                            <th class="py-2 ps-2 text-end font-semibold">{{ $isAr ? 'الربح' : 'Profit' }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y" style="border-color: var(--app-border)">
+                        @foreach ($itemRows as $row)
+                            <tr>
+                                <td class="py-2.5 pe-3 font-medium">
+                                    {{ $isAr && $row['name_ar'] ? $row['name_ar'] : $row['name'] }}
+                                </td>
+                                <td class="px-2 py-2.5 text-end tabular-nums">
+                                    {{ rtrim(rtrim(number_format($row['qty'], 2), '0'), '.') }}
+                                </td>
+                                <td class="px-2 py-2.5 text-end tabular-nums">
+                                    {{ number_format($row['revenue'], 2) }}
+                                </td>
+                                <td class="px-2 py-2.5 text-end tabular-nums text-[var(--app-muted)]">
+                                    {{ number_format($row['cost'], 2) }}
+                                </td>
+                                <td class="py-2.5 ps-2 text-end font-semibold tabular-nums {{ $row['profit'] >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">
+                                    {{ number_format($row['profit'], 2) }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot>
+                        <tr class="border-t-2 font-bold" style="border-color: var(--app-border)">
+                            <td class="py-3 pe-3">{{ $isAr ? 'الإجمالي' : 'Total' }}</td>
+                            <td class="px-2 py-3 text-end tabular-nums">
+                                {{ rtrim(rtrim(number_format($itemTotals['qty'], 2), '0'), '.') }}
+                            </td>
+                            <td class="px-2 py-3 text-end tabular-nums">
+                                {{ number_format($itemTotals['revenue'], 2) }}
+                            </td>
+                            <td class="px-2 py-3 text-end tabular-nums">
+                                {{ number_format($itemTotals['cost'], 2) }}
+                            </td>
+                            <td class="py-3 ps-2 text-end tabular-nums {{ $itemTotals['profit'] >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">
+                                {{ number_format($itemTotals['profit'], 2) }} SAR
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        @endif
+    </section>
 
     <section class="app-card mt-4 p-4">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
