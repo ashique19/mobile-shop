@@ -41,10 +41,6 @@
         <x-app.icon name="phone" class="h-5 w-5 shrink-0" />
         <span class="app-sidebar__label">{{ __('catalog.nav') }}</span>
     </a>
-    <a href="{{ localized_route('admin.inventory') }}" @class(['app-nav-link', 'app-nav-link--active' => $active === 'inventory'])>
-        <x-app.icon name="cube" class="h-5 w-5 shrink-0" />
-        <span class="app-sidebar__label">{{ __('inventory.nav') }}</span>
-    </a>
 @endif
 
 @if ($showReports)
