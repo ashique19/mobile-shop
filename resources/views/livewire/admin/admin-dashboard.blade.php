@@ -1,11 +1,14 @@
 @php
     $today = $snapshot['today'];
+    $todayItems = $snapshot['today_items'] ?? ['items' => [], 'totals' => ['pieces' => 0, 'revenue' => 0, 'cost' => 0, 'profit' => 0]];
+    $totals = $todayItems['totals'];
+    $isAr = app()->getLocale() === 'ar';
 @endphp
 <div class="admin-dashboard pb-24 lg:pb-8">
     <header class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
             <h1 class="app-page-title">{{ __('dashboard.title') }}</h1>
-            <p class="app-page-lead">{{ __('dashboard.subtitle') }}</p>
+            <p class="app-page-lead">{{ $isAr ? 'ملخص مبيعات اليوم والقطع والأرباح' : "Today's sales, pieces sold, cost & profit summary" }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.reports') }}" class="tap-action-muted min-h-11 items-center gap-2 px-4 text-sm">
@@ -35,16 +38,100 @@
         </section>
     @endif
 
+    {{-- Top Today KPIs: Pieces Sold, Revenue, Cost, Profit --}}
     <div class="app-kpi-grid">
-        <x-app.stat-card :label="__('dashboard.today_orders')" :value="(string) $today['order_count']" icon="clipboard" />
-        <x-app.stat-card :label="__('dashboard.today_sales')" :value="number_format($today['gross_inc_vat'], 2).' '.__('dashboard.sar')" icon="chart" />
-        <x-app.stat-card :label="__('dashboard.today_vat')" :value="number_format($today['vat_total'], 2).' '.__('dashboard.sar')" icon="shield" />
         <x-app.stat-card
-            :label="__('dashboard.today_aov')"
-            :value="number_format($today['avg_order_value'], 2).' '.__('dashboard.sar')"
+            :label="$isAr ? 'القطع المباعة اليوم' : 'Pieces Sold Today'"
+            :value="rtrim(rtrim(number_format($totals['pieces'], 2), '0'), '.')"
+            icon="clipboard"
+        />
+        <x-app.stat-card
+            :label="$isAr ? 'إيرادات اليوم' : 'Today Revenue'"
+            :value="number_format($totals['revenue'], 2).' '.__('dashboard.sar')"
+            icon="chart"
+        />
+        <x-app.stat-card
+            :label="$isAr ? 'التكلفة اليوم' : 'Today Cost'"
+            :value="number_format($totals['cost'], 2).' '.__('dashboard.sar')"
             icon="clock"
         />
+        <x-app.stat-card
+            :label="$isAr ? 'ربح اليوم' : 'Today Profit'"
+            :value="number_format($totals['profit'], 2).' '.__('dashboard.sar')"
+            icon="shield"
+        />
     </div>
+
+    {{-- Items Sold Today + End-of-Day Summary --}}
+    <section class="app-card mt-4 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="text-sm font-semibold">{{ $isAr ? 'الأصناف المباعة اليوم' : 'Items Sold Today' }}</h2>
+                <p class="text-xs text-[var(--app-muted)]">
+                    {{ $isAr ? 'الطلبات المدفوعة: '.$today['order_count'] : 'Paid orders: '.$today['order_count'] }}
+                </p>
+            </div>
+            <span class="rounded-full bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:text-sky-300">
+                {{ now()->format('d M Y') }}
+            </span>
+        </div>
+
+        @if ($todayItems['items'] === [])
+            <p class="mt-4 text-sm text-[var(--app-muted)]">{{ $isAr ? 'لا توجد مبيعات اليوم حتى الآن.' : 'No items sold today yet.' }}</p>
+        @else
+            <div class="mt-3 overflow-x-auto">
+                <table class="w-full text-start text-sm">
+                    <thead>
+                        <tr class="border-b text-xs uppercase text-[var(--app-muted)]" style="border-color: var(--app-border)">
+                            <th class="py-2 pe-3 text-start font-semibold">{{ $isAr ? 'الصنف' : 'Item' }}</th>
+                            <th class="px-2 py-2 text-end font-semibold">{{ $isAr ? 'القطع' : 'Pieces' }}</th>
+                            <th class="px-2 py-2 text-end font-semibold">{{ $isAr ? 'الإيراد' : 'Revenue' }}</th>
+                            <th class="px-2 py-2 text-end font-semibold">{{ $isAr ? 'التكلفة' : 'Cost' }}</th>
+                            <th class="py-2 ps-2 text-end font-semibold">{{ $isAr ? 'الربح' : 'Profit' }}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y" style="border-color: var(--app-border)">
+                        @foreach ($todayItems['items'] as $row)
+                            <tr>
+                                <td class="py-2.5 pe-3 font-medium">
+                                    {{ $isAr && $row['name_ar'] ? $row['name_ar'] : $row['name'] }}
+                                </td>
+                                <td class="px-2 py-2.5 text-end tabular-nums">
+                                    {{ rtrim(rtrim(number_format($row['pieces'], 2), '0'), '.') }}
+                                </td>
+                                <td class="px-2 py-2.5 text-end tabular-nums">
+                                    {{ number_format($row['revenue'], 2) }}
+                                </td>
+                                <td class="px-2 py-2.5 text-end tabular-nums text-[var(--app-muted)]">
+                                    {{ number_format($row['cost'], 2) }}
+                                </td>
+                                <td class="py-2.5 ps-2 text-end font-semibold tabular-nums {{ $row['profit'] >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">
+                                    {{ number_format($row['profit'], 2) }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot>
+                        <tr class="border-t-2 font-bold" style="border-color: var(--app-border)">
+                            <td class="py-3 pe-3">{{ $isAr ? 'ملخص نهاية اليوم' : 'End-of-Day Summary' }}</td>
+                            <td class="px-2 py-3 text-end tabular-nums">
+                                {{ rtrim(rtrim(number_format($totals['pieces'], 2), '0'), '.') }}
+                            </td>
+                            <td class="px-2 py-3 text-end tabular-nums">
+                                {{ number_format($totals['revenue'], 2) }}
+                            </td>
+                            <td class="px-2 py-3 text-end tabular-nums">
+                                {{ number_format($totals['cost'], 2) }}
+                            </td>
+                            <td class="py-3 ps-2 text-end tabular-nums {{ $totals['profit'] >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">
+                                {{ number_format($totals['profit'], 2) }} {{ __('dashboard.sar') }}
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        @endif
+    </section>
 
     <section class="app-card mt-4 p-4">
         <div class="flex items-center justify-between gap-2">
