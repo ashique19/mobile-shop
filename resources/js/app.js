@@ -23,6 +23,29 @@ document.addEventListener('livewire:init', () => {
     wireAdminLocationPickerLifecycle();
     wireLivewireRequestFeedback(window.__toastCopy ?? {});
 
+    Livewire.hook('commit', ({ succeed }) => {
+        succeed(({ snapshot }) => {
+            const parsed = typeof snapshot === 'string' ? JSON.parse(snapshot) : snapshot;
+            const errors = parsed?.memo?.errors ?? {};
+            if (Object.keys(errors).length === 0) {
+                return;
+            }
+
+            requestAnimationFrame(() => {
+                const container = document.querySelector('[role="dialog"]') ?? document;
+                const target = container.querySelector('[aria-invalid="true"], [role="alert"]');
+                if (! target) {
+                    return;
+                }
+
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (typeof target.focus === 'function' && target.matches('input, select, textarea')) {
+                    target.focus({ preventScroll: true });
+                }
+            });
+        });
+    });
+
     const bar = document.querySelector('.livewire-loading-bar');
     if (! bar) {
         return;
