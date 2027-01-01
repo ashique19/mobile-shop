@@ -29,7 +29,7 @@ return [
     'description_ar' => 'الوصف (عربي)',
     'description_bn' => 'الوصف (بنغالي)',
     'icon_key' => 'مفتاح الأيقونة',
-    'sku' => 'رمز SKU / الموديل',
+    'sku' => 'الباركود / SKU',
     'item_type' => 'نوع الصنف',
     'item_type_item' => 'جهاز / منتج',
     'item_type_service' => 'خدمة صيانة',

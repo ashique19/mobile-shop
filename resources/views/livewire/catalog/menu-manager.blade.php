@@ -18,8 +18,8 @@
     @endif
 
     <div class="app-section-tabs flex-wrap items-center gap-2">
-        <div class="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:flex-nowrap sm:items-center sm:gap-2">
-            @foreach (['products' => __('catalog.tab_products'), 'categories' => __('catalog.tab_categories'), 'modifiers' => __('catalog.tab_modifiers')] as $key => $label)
+        <div class="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-nowrap sm:items-center sm:gap-2">
+            @foreach (['products' => __('catalog.tab_products'), 'categories' => __('catalog.tab_categories')] as $key => $label)
                 <button
                     type="button"
                     wire:click="setTab('{{ $key }}')"
@@ -280,7 +280,29 @@
                 @if($catalogI18nReady ?? false)
                     <x-form.input :label="__('catalog.name_bn')" name="productNameBn" wire:model="productNameBn" wrapperClass="sm:col-span-2" />
                 @endif
-                <x-form.input :label="__('catalog.sku')" name="productSku" wire:model="productSku" />
+                <div x-data="barcodeScanner({ mode: 'fill', wireProp: 'productSku', readerId: 'product-sku-reader' })" class="space-y-1.5">
+                    <div class="flex items-end gap-2">
+                        <div class="flex-1">
+                            <x-form.input :label="__('catalog.sku')" name="productSku" wire:model="productSku" />
+                        </div>
+                        <button
+                            type="button"
+                            @click="toggle()"
+                            class="tap-action-muted inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold"
+                            title="{{ app()->getLocale() === 'ar' ? 'مسح الباركود بالكاميرا' : 'Scan Barcode with Camera' }}"
+                        >
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                <circle cx="12" cy="13" r="4"/>
+                            </svg>
+                            <span x-text="open ? '{{ app()->getLocale() === 'ar' ? 'إغلاق' : 'Close' }}' : '{{ app()->getLocale() === 'ar' ? 'مسح' : 'Scan' }}'"></span>
+                        </button>
+                    </div>
+                    <div x-show="open" x-cloak class="overflow-hidden rounded-xl border bg-black/95 p-2" style="border-color: var(--app-border)">
+                        <div id="product-sku-reader" class="w-full overflow-hidden rounded-lg"></div>
+                    </div>
+                    <p x-show="error" x-cloak x-text="error" class="text-xs font-medium text-rose-600" role="alert"></p>
+                </div>
                 <x-form.select :label="__('catalog.category')" name="productCategoryId" wire:model="productCategoryId">
                     <option value="">—</option>
                     @foreach($categories as $cat)

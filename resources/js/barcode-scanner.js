@@ -97,6 +97,13 @@ export function registerBarcodeScanner(Alpine) {
                 return;
             }
 
+            if (this.mode === 'fill') {
+                await this.stop();
+                await this.$wire.set(this.wireProp, code, false);
+
+                return;
+            }
+
             // POS mode: immediately add scanned item and close camera
             await this.stop();
             await this.$wire.set(this.wireProp, code, false);

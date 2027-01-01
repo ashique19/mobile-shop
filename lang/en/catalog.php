@@ -29,7 +29,7 @@ return [
     'description_ar' => 'Description (Arabic)',
     'description_bn' => 'Description (Bangla)',
     'icon_key' => 'Icon key',
-    'sku' => 'SKU / Model',
+    'sku' => 'Barcode / SKU',
     'item_type' => 'Catalog type',
     'item_type_item' => 'Device / Product',
     'item_type_service' => 'Repair / Service',
