@@ -737,6 +737,9 @@ class MenuManager extends Component
             'serialsProduct' => $this->serialsProductId !== null
                 ? Product::query()->find($this->serialsProductId)
                 : null,
+            'qtyProduct' => $this->qtyProductId !== null
+                ? Product::query()->find($this->qtyProductId)
+                : null,
             'activeSerials' => ($this->showSerialsModal && $this->serialsProductId !== null && Schema::hasTable('product_serials'))
                 ? ProductSerial::query()
                     ->where('product_id', $this->serialsProductId)
@@ -746,6 +749,51 @@ class MenuManager extends Component
                     ->get()
                 : collect(),
         ]);
+    }
+
+    public function openQtyModal(int $productId): void
+    {
+        $this->authorizeCatalogWrite();
+        $product = Product::query()->findOrFail($productId);
+        $this->qtyProductId = $product->id;
+        $this->qtyDelta = '';
+        $this->qtyExact = (string) (int) ($product->stock_qty ?? 0);
+    }
+
+    public function applyAddQty(): void
+    {
+        $this->authorizeCatalogWrite();
+        if ($this->qtyProductId === null) {
+            return;
+        }
+
+        $delta = (int) $this->qtyDelta;
+        if ($delta <= 0) {
+            $this->toastError('Enter a positive quantity to add.');
+
+            return;
+        }
+
+        $product = Product::query()->findOrFail($this->qtyProductId);
+        $next = (int) ($product->stock_qty ?? 0) + $delta;
+        $product->forceFill(['stock_qty' => $next])->save();
+        $this->qtyProductId = null;
+        $this->qtyDelta = '';
+        $this->toastSuccess($product->displayName().' +'.$delta.' (Stock: '.$next.')');
+    }
+
+    public function applySetQty(): void
+    {
+        $this->authorizeCatalogWrite();
+        if ($this->qtyProductId === null) {
+            return;
+        }
+
+        $exact = max(0, (int) $this->qtyExact);
+        $product = Product::query()->findOrFail($this->qtyProductId);
+        $product->forceFill(['stock_qty' => $exact])->save();
+        $this->qtyProductId = null;
+        $this->toastSuccess($product->displayName().' stock set to '.$exact);
     }
 
     public function openSerialsModal(int $productId): void

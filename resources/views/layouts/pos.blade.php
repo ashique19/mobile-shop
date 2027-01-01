@@ -124,9 +124,9 @@
                         <x-app.icon name="clipboard" />
                         {{ __('pos.nav_orders') }}
                     </a>
-                    <a href="{{ localized_route('admin.pos.eod', [ $branchParam]) }}" class="app-tab @if($active === 'eod') app-tab--active @endif">
-                        <x-app.icon name="clock" />
-                        {{ __('pos.nav_eod') }}
+                    <a href="{{ localized_route('admin.catalog') }}" class="app-tab @if($active === 'catalog') app-tab--active @endif">
+                        <x-app.icon name="phone" />
+                        {{ __('catalog.nav') }}
                     </a>
                     <button type="button" class="app-tab @if($active === 'more') app-tab--active @endif" @click="moreOpen = true">
                         <x-app.icon name="dots" />
