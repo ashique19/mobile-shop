@@ -133,21 +133,21 @@
                         </div>
                         @if($canWrite)
                             <div class="flex flex-wrap items-center justify-between gap-2 border-t px-3.5 py-2 bg-slate-50/60 dark:bg-white/[0.02]" style="border-color: var(--app-border)">
+                                @if($product->is_serialized)
+                                    @php
+                                        $inStockSerials = $serialCounts[$product->id] ?? 0;
+                                    @endphp
+                                    <button
+                                        type="button"
+                                        wire:click="openSerialsModal({{ $product->id }})"
+                                        class="tap-action-muted h-8 rounded-lg px-3 inline-flex items-center justify-center gap-1 text-xs font-bold text-blue-700 dark:text-sky-300"
+                                        title="{{ app()->getLocale() === 'ar' ? 'إدارة أرقام IMEI / السيريال' : 'Manage IMEI / Serial numbers' }}"
+                                        data-testid="product-serials-btn-{{ $product->id }}"
+                                    >
+                                        <span>IMEI ({{ $inStockSerials }})</span>
+                                    </button>
+                                @endif
                                 <div class="flex items-center gap-1 ms-auto">
-                                    @if($product->is_serialized)
-                                        @php
-                                            $inStockSerials = $serialCounts[$product->id] ?? 0;
-                                        @endphp
-                                        <button
-                                            type="button"
-                                            wire:click="openSerialsModal({{ $product->id }})"
-                                            class="inline-flex h-8 items-center gap-1 rounded-lg border border-blue-500/30 bg-blue-500/10 px-2 text-[11px] font-bold text-blue-700 transition hover:bg-blue-500/20 dark:text-sky-300"
-                                            title="{{ app()->getLocale() === 'ar' ? 'إدارة أرقام IMEI / السيريال' : 'Manage IMEI / Serial numbers' }}"
-                                            data-testid="product-serials-btn-{{ $product->id }}"
-                                        >
-                                            <span>IMEI ({{ $inStockSerials }})</span>
-                                        </button>
-                                    @endif
                                     @if(($googleMapsConnected ?? false) && filled($googleMapsLocationTitle ?? null))
                                         @php
                                             $isGoogleSynced = isset($googleMapsSyncedProducts[(string) $product->id]);
