@@ -164,21 +164,6 @@
                                             <span>{{ $isGoogleSynced ? '✓ Maps' : 'Sync Maps' }}</span>
                                         </button>
                                     @endif
-                                    @if($inventoryReady ?? false)
-                                        <button
-                                            type="button"
-                                            class="tap-action-muted h-8 w-8 rounded-lg p-0 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-[var(--app-surface-hover,#f1f5f9)]"
-                                            wire:click="openProductIngredients({{ $product->id }})"
-                                            title="{{ __('inventory.ingredients_button') }}"
-                                            aria-label="{{ __('inventory.ingredients_button') }}"
-                                            data-testid="product-ingredients-btn-{{ $product->id }}"
-                                        >
-                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-                                                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
-                                            </svg>
-                                        </button>
-                                    @endif
                                     <button
                                         type="button"
                                         class="tap-action-muted h-8 w-8 rounded-lg p-0 flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-[var(--app-surface-hover,#f1f5f9)]"
