@@ -128,10 +128,6 @@
                         <x-app.icon name="clock" />
                         {{ __('pos.nav_eod') }}
                     </a>
-                    <a href="{{ localized_route('admin.pos.ops', [ $branchParam]) }}" class="app-tab @if($active === 'ops') app-tab--active @endif">
-                        <x-app.icon name="squares" />
-                        {{ __('pos.nav_ops') }}
-                    </a>
                     <button type="button" class="app-tab @if($active === 'more') app-tab--active @endif" @click="moreOpen = true">
                         <x-app.icon name="dots" />
                         {{ __('pos.nav_more') }}
