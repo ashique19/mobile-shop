@@ -84,14 +84,15 @@
         <div class="app-main" :class="sidebarCollapsed ? 'app-main--sidebar-collapsed' : ''">
             <header class="app-topbar">
                 <div class="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2 sm:px-5 sm:py-3">
-                    <div class="flex min-w-0 flex-1 items-center gap-2">
+                    <a href="{{ localized_route('admin.dashboard') }}" class="flex min-w-0 flex-1 items-center gap-2 transition hover:opacity-85">
                         @if ($logoUrl)
                             <img src="{{ asset($logoUrl) }}" alt="{{ __($logoAltKey, ['name' => $displayName]) }}" class="h-8 w-8 rounded-lg object-contain lg:hidden" width="32" height="32">
                         @endif
                         <div class="min-w-0">
                             <p class="truncate text-sm font-semibold">{{ $displayName }}</p>
+                            <p class="truncate text-[11px] font-medium text-[var(--app-muted)]">{{ __('dashboard.title') }}</p>
                         </div>
-                    </div>
+                    </a>
                     <x-app.locale-switch :current="$locale" class="hidden sm:flex" />
                     <div class="relative">
                         <button type="button" class="tap-action-muted min-h-11 min-w-11 rounded-full px-3" @click="userOpen = !userOpen" :aria-expanded="userOpen">
