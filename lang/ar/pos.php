@@ -3,7 +3,7 @@
 return [
     'title' => 'نقطة البيع',
     'nav_pos' => 'نقطة البيع',
-    'nav_orders' => 'الطلبات',
+    'nav_orders' => 'المبيعات',
     'nav_eod' => 'نهاية اليوم',
     'nav_ops' => 'التشغيل',
     'nav_more' => 'المزيد',
@@ -26,7 +26,7 @@ return [
     'select_branch' => 'اختر الفرع',
     'open_terminal' => 'فتح نقطة البيع',
     'row_actions' => 'إجراءات',
-    'history' => 'سجل الطلبات',
+    'history' => 'سجل المبيعات',
     'end_of_day' => 'إغلاق اليوم',
     'add' => 'إضافة',
     'remove_line' => 'إزالة السطر',

@@ -3,7 +3,7 @@
 return [
     'title' => 'Point of sale',
     'nav_pos' => 'POS',
-    'nav_orders' => 'Orders',
+    'nav_orders' => 'Sales',
     'nav_eod' => 'End of day',
     'nav_ops' => 'Ops',
     'nav_more' => 'More',
@@ -26,7 +26,7 @@ return [
     'select_branch' => 'Select branch',
     'open_terminal' => 'Open terminal',
     'row_actions' => 'Actions',
-    'history' => 'Order history',
+    'history' => 'Sales History',
     'end_of_day' => 'End of day',
     'add' => 'Add',
     'remove_line' => 'Remove line',
