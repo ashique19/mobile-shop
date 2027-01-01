@@ -861,7 +861,7 @@ class MenuManager extends Component
         $this->categoryDescriptionEn = '';
         $this->categoryDescriptionAr = '';
         $this->categoryDescriptionBn = '';
-        $this->categoryIconKey = 'cup';
+        $this->categoryIconKey = 'phone';
         $this->categoryActive = true;
     }
 

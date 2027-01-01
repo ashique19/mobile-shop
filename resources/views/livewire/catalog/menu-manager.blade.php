@@ -328,6 +328,7 @@
                     <x-form.input :label="__('catalog.name_bn')" name="categoryNameBn" wire:model="categoryNameBn" />
                 @endif
                 <x-form.select :label="__('catalog.icon_key')" name="categoryIconKey" wire:model="categoryIconKey">
+                    <option value="phone">{{ app()->getLocale() === 'ar' ? 'جوال / هاتف ذكي (phone)' : 'Mobile Phone (phone)' }}</option>
                     <option value="squares">{{ app()->getLocale() === 'ar' ? 'أجهزة / عام (مربعات)' : 'Devices / Grid (squares)' }}</option>
                     <option value="cube">{{ app()->getLocale() === 'ar' ? 'منتجات / إكسسوارات (مكعب)' : 'Products / Accessories (cube)' }}</option>
                     <option value="clock">{{ app()->getLocale() === 'ar' ? 'ساعات ذكية (ساعة)' : 'Smartwatches / Time (clock)' }}</option>
