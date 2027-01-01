@@ -2,6 +2,7 @@ import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.e
 import { registerAdminLocationPicker, wireAdminLocationPickerLifecycle } from './admin-location-picker.js';
 import { registerAdminLogoUpload } from './admin-logo-upload.js';
 import { registerProductImageUpload } from './product-image-upload.js';
+import { registerBarcodeScanner } from './barcode-scanner.js';
 import { registerPosQtyStepper } from './pos-qty-stepper.js';
 import { registerToastStack } from './toast-stack.js';
 import { wireLivewireRequestFeedback } from './livewire-feedback.js';
@@ -17,6 +18,7 @@ registerToastStack(Alpine, toastCopy);
 registerAdminLocationPicker(Alpine);
 registerAdminLogoUpload(Alpine);
 registerProductImageUpload(Alpine);
+registerBarcodeScanner(Alpine);
 registerPosQtyStepper(Alpine);
 
 document.addEventListener('livewire:init', () => {

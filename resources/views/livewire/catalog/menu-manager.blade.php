@@ -694,15 +694,37 @@
                 <button type="button" class="tap-action-muted flex h-8 w-8 items-center justify-center rounded-full p-0 text-sm font-bold" wire:click="$set('showSerialsModal', false)" aria-label="{{ __('catalog.cancel') }}">✕</button>
             </div>
 
-            <form wire:submit="addSerials" class="mt-3 space-y-3">
+            <form wire:submit="addSerials" class="mt-3 space-y-3" x-data="barcodeScanner({ mode: 'append', wireProp: 'newSerialInput', readerId: 'catalog-imei-reader' })">
                 <div>
-                    <label class="block text-xs font-semibold text-[var(--app-muted)]">
-                        {{ app()->getLocale() === 'ar' ? 'امسح أو الصق أرقام IMEI (رقم في كل سطر)' : 'Scan or paste IMEI / Serial numbers (one per line)' }}
-                    </label>
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="block text-xs font-semibold text-[var(--app-muted)]">
+                            {{ app()->getLocale() === 'ar' ? 'امسح أو الصق أرقام IMEI (رقم في كل سطر)' : 'Scan or paste IMEI / Serial numbers (one per line)' }}
+                        </label>
+                        <button
+                            type="button"
+                            @click="toggle()"
+                            class="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-xs font-bold text-blue-700 transition hover:bg-blue-500/20 dark:text-sky-300"
+                        >
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                <circle cx="12" cy="13" r="4"/>
+                            </svg>
+                            <span x-text="open ? '{{ app()->getLocale() === 'ar' ? 'إغلاق الكاميرا' : 'Close Camera' }}' : '{{ app()->getLocale() === 'ar' ? 'مسح بالكاميرا' : 'Scan with Camera' }}'"></span>
+                        </button>
+                    </div>
+
+                    <div x-show="open" x-cloak class="mt-2 overflow-hidden rounded-xl border bg-black/95 p-2" style="border-color: var(--app-border)">
+                        <div id="catalog-imei-reader" class="w-full overflow-hidden rounded-lg"></div>
+                        <p x-show="lastScanned" class="mt-1.5 text-center font-mono text-xs font-semibold text-emerald-400">
+                            ✓ <span x-text="lastScanned"></span>
+                        </p>
+                    </div>
+                    <p x-show="error" x-cloak x-text="error" class="mt-1.5 text-xs font-medium text-rose-600" role="alert"></p>
+
                     <textarea
                         wire:model="newSerialInput"
                         rows="3"
-                        class="field-touch mt-1 w-full font-mono text-sm"
+                        class="field-touch mt-1.5 w-full font-mono text-sm"
                         placeholder="359100160001001&#10;359100160001002"
                         autofocus
                     ></textarea>

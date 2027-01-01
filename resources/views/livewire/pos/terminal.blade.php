@@ -51,18 +51,36 @@
     </div>
 
     {{-- Quick Barcode / IMEI Scan Bar (visible on mobile & desktop) --}}
-    <div class="mb-4 flex items-center gap-2 rounded-2xl border p-2.5 shadow-sm" style="border-color: var(--app-border); background: var(--app-surface)">
-        <input
-            type="text"
-            wire:model="barcodeQuery"
-            wire:keydown.enter.prevent="scanBarcode"
-            placeholder="{{ app()->getLocale() === 'ar' ? 'امسح باركود المنتج أو رقم IMEI لبدء الطلب...' : 'Scan product barcode or IMEI to start order...' }}"
-            class="field-touch flex-1 text-sm"
-            autocomplete="off"
-        >
-        <button type="button" wire:click="scanBarcode" class="tap-action-primary shrink-0 px-4 text-sm font-semibold">
-            {{ app()->getLocale() === 'ar' ? 'إضافة للطلب' : 'Add to Order' }}
-        </button>
+    <div class="mb-4 space-y-2 rounded-2xl border p-2.5 shadow-sm" style="border-color: var(--app-border); background: var(--app-surface)" x-data="barcodeScanner({ mode: 'pos', wireProp: 'barcodeQuery', readerId: 'pos-barcode-reader' })">
+        <div class="flex items-center gap-2">
+            <input
+                type="text"
+                wire:model="barcodeQuery"
+                wire:keydown.enter.prevent="scanBarcode"
+                placeholder="{{ app()->getLocale() === 'ar' ? 'امسح باركود المنتج أو رقم IMEI لبدء الطلب...' : 'Scan product barcode or IMEI to start order...' }}"
+                class="field-touch flex-1 text-sm"
+                autocomplete="off"
+            >
+            <button
+                type="button"
+                @click="toggle()"
+                class="tap-action-muted inline-flex shrink-0 items-center justify-center gap-1.5 px-3 text-sm font-semibold"
+                title="{{ app()->getLocale() === 'ar' ? 'مسح بالكاميرا' : 'Scan with Camera' }}"
+            >
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                </svg>
+                <span class="hidden sm:inline" x-text="open ? '{{ app()->getLocale() === 'ar' ? 'إغلاق' : 'Close' }}' : '{{ app()->getLocale() === 'ar' ? 'كاميرا' : 'Camera' }}'"></span>
+            </button>
+            <button type="button" wire:click="scanBarcode" class="tap-action-primary shrink-0 px-4 text-sm font-semibold">
+                {{ app()->getLocale() === 'ar' ? 'إضافة للطلب' : 'Add to Order' }}
+            </button>
+        </div>
+        <div x-show="open" x-cloak class="overflow-hidden rounded-xl border bg-black/95 p-2" style="border-color: var(--app-border)">
+            <div id="pos-barcode-reader" class="mx-auto max-w-sm overflow-hidden rounded-lg"></div>
+        </div>
+        <p x-show="error" x-cloak x-text="error" class="text-xs font-medium text-rose-600" role="alert"></p>
     </div>
 
     <div class="flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_22rem] lg:gap-5">
