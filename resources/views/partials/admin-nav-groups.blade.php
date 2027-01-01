@@ -38,7 +38,7 @@
 @if ($showCatalog)
     <p class="app-sidebar__group">{{ __('nav.group_catalog') }}</p>
     <a href="{{ localized_route('admin.catalog') }}" @class(['app-nav-link', 'app-nav-link--active' => $active === 'catalog'])>
-        <x-app.icon name="cup" class="h-5 w-5 shrink-0" />
+        <x-app.icon name="phone" class="h-5 w-5 shrink-0" />
         <span class="app-sidebar__label">{{ __('catalog.nav') }}</span>
     </a>
     <a href="{{ localized_route('admin.inventory') }}" @class(['app-nav-link', 'app-nav-link--active' => $active === 'inventory'])>

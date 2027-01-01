@@ -58,7 +58,7 @@ class MenuManager extends Component
 
     public string $categoryDescriptionBn = '';
 
-    public string $categoryIconKey = 'cup';
+    public string $categoryIconKey = 'phone';
 
     public bool $categoryActive = true;
 

@@ -45,7 +45,7 @@
                 @forelse($categories as $cat)
                     <li class="app-card flex flex-wrap items-center justify-between gap-2 p-3">
                         <div class="flex items-center gap-2">
-                            <x-app.icon :name="$cat->icon_key ?: 'cup'" class="h-5 w-5 text-[var(--app-accent)]" />
+                            <x-app.icon :name="$cat->icon_key ?: 'phone'" class="h-5 w-5 text-[var(--app-accent)]" />
                             <div>
                                 <p class="font-medium">{{ $cat->name_en }}</p>
                                 @if($cat->name_ar)
