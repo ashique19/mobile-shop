@@ -1,13 +1,16 @@
 <?php
 
 use App\Enums\PosPaymentMethod;
+use App\Livewire\Catalog\InventoryManager;
 use App\Models\Branch;
+use App\Models\BusinessSetting;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductSerial;
 use App\Models\StaffUser;
 use App\Services\Pos\PosCheckoutService;
 use App\Services\Pos\PosOrderService;
+use Livewire\Livewire;
 use Tests\Support\InteractsWithBusiness;
 
 uses(InteractsWithBusiness::class);
@@ -109,4 +112,39 @@ it('tracks serialized phone IMEI through POS checkout and marks serial as sold',
         ->and($serial->fresh()->pos_order_id)->toBe($paid->id)
         ->and($serial->fresh()->invoice_id)->toBe($invoice->id)
         ->and($invoice->payload['lines'][0]['name'])->toContain('356789012345678');
+});
+
+it('adjusts non-serialized product stock via InventoryManager buttons', function (): void {
+    $business = BusinessSetting::query()->firstOrFail();
+    $owner = $this->actingAsBusiness($business);
+    $branch = Branch::query()->firstOrFail();
+    $category = ProductCategory::query()->create([
+        'branch_id' => $branch->id,
+        'name_en' => 'Covers',
+        'name_ar' => 'كفرات',
+        'is_active' => true,
+    ]);
+    $cover = Product::query()->create([
+        'branch_id' => $branch->id,
+        'product_category_id' => $category->id,
+        'sku' => 'COV-001',
+        'is_serialized' => false,
+        'stock_qty' => 10,
+        'name_en' => 'Silicone Cover',
+        'name_ar' => 'كفر سيليكون',
+        'price_ex_vat' => 30.00,
+        'vat_rate' => 15.00,
+        'is_active' => true,
+    ]);
+
+    Livewire::actingAs($owner, 'tenant')
+        ->test(InventoryManager::class)
+        ->call('quickAdjust', $cover->id, 1)
+        ->assertOk()
+        ->call('openAdjust', $cover->id)
+        ->set('adjustDelta', '25')
+        ->call('applyAddStock')
+        ->assertOk();
+
+    expect($cover->fresh()->stock_qty)->toBe(36);
 });

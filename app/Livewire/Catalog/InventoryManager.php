@@ -31,6 +31,14 @@ class InventoryManager extends Component
 
     public string $adjustExact = '';
 
+    public bool $showSerialsModal = false;
+
+    public ?int $serialsProductId = null;
+
+    public string $newSerialInput = '';
+
+    public string $newSerialCost = '';
+
     public function mount(): void
     {
         $this->resolveBusiness();
@@ -144,13 +152,104 @@ class InventoryManager extends Component
 
         $this->ensurePermissionTeam();
         $adjustProduct = $this->adjustProductId !== null ? Product::query()->find($this->adjustProductId) : null;
+        $serialsProduct = $this->serialsProductId !== null ? Product::query()->find($this->serialsProductId) : null;
+        $activeSerials = ($this->showSerialsModal && $this->serialsProductId !== null && Schema::hasTable('product_serials'))
+            ? ProductSerial::query()
+                ->where('product_id', $this->serialsProductId)
+                ->orderByRaw("CASE WHEN status = 'in_stock' THEN 0 ELSE 1 END")
+                ->latest('id')
+                ->limit(100)
+                ->get()
+            : collect();
 
         return view('livewire.catalog.inventory-manager', [
             'products' => $products,
             'serialCounts' => $serialCounts,
             'adjustProduct' => $adjustProduct,
+            'serialsProduct' => $serialsProduct,
+            'activeSerials' => $activeSerials,
             'canWrite' => auth('tenant')->user()?->can('staff.manage') ?? false,
         ]);
+    }
+
+    public function openSerialsModal(int $productId): void
+    {
+        $this->authorizeWrite();
+        $product = Product::query()->findOrFail($productId);
+        $this->serialsProductId = $product->id;
+        $this->newSerialInput = '';
+        $this->newSerialCost = $product->cost_per_unit !== null ? (string) (float) $product->cost_per_unit : '';
+        $this->showSerialsModal = true;
+    }
+
+    public function addSerials(): void
+    {
+        $this->authorizeWrite();
+
+        if ($this->serialsProductId === null) {
+            return;
+        }
+
+        $product = Product::query()->findOrFail($this->serialsProductId);
+        $raw = preg_split('/[\r\n,]+/', $this->newSerialInput) ?: [];
+        $codes = array_values(array_unique(array_filter(array_map('trim', $raw), static fn (string $v): bool => $v !== '')));
+
+        if ($codes === []) {
+            $this->toastError('Enter or scan at least one IMEI / serial number.');
+
+            return;
+        }
+
+        $cost = trim($this->newSerialCost) !== '' ? (float) $this->newSerialCost : ($product->cost_per_unit !== null ? (float) $product->cost_per_unit : null);
+        $added = 0;
+        $skipped = 0;
+
+        foreach ($codes as $code) {
+            if (ProductSerial::query()->where('serial_number', $code)->exists()) {
+                $skipped++;
+
+                continue;
+            }
+
+            ProductSerial::query()->create([
+                'product_id' => $product->id,
+                'branch_id' => $product->branch_id,
+                'serial_number' => $code,
+                'cost_price' => $cost,
+                'status' => ProductSerial::STATUS_IN_STOCK,
+            ]);
+            $added++;
+        }
+
+        $this->newSerialInput = '';
+        if ($added > 0) {
+            $msg = "Added {$added} IMEI/serial(s) to stock.";
+            if ($skipped > 0) {
+                $msg .= " ({$skipped} duplicate skipped)";
+            }
+            $this->toastSuccess($msg);
+        } else {
+            $this->toastError("All {$skipped} serial(s) already exist.");
+        }
+    }
+
+    public function deleteSerial(int $serialId): void
+    {
+        $this->authorizeWrite();
+
+        $serial = ProductSerial::query()->find($serialId);
+        if ($serial === null) {
+            return;
+        }
+
+        if ($serial->status !== ProductSerial::STATUS_IN_STOCK) {
+            $this->toastError('Sold serial numbers cannot be deleted.');
+
+            return;
+        }
+
+        $serial->delete();
+        $this->toastSuccess('Serial removed from stock.');
     }
 
     private function authorizeWrite(): void
